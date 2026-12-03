@@ -1021,7 +1021,7 @@ async function handleCheckoutSubmit(e) {
 } catch (mailErr) {
   console.warn('Error al enviar correo automático:', mailErr);
 }
-
+try {
     const { data, error } = await sb.from('orders').insert([orderPayload]).select();
     if (!error && data && data[0] && data[0].id) {
       savedOrderId = data[0].id;
