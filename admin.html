@@ -1080,6 +1080,223 @@ function getQtyTiersFromEditor() {
 document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
   addQtyTierRow('', '');
 });
+    // ==================== PRODUCTOS, KITS Y SERVICIOS ====================
+    function populateCategorySelect(selectedId = '') {
+      const sel = document.getElementById('prod-category');
+      if (!sel) return;
+      const section = document.getElementById('prod-section')?.value || 'productos';
+      const filteredCats = categories.filter(c => !c.section || c.section === section);
+      const list = filteredCats.length ? filteredCats : categories;
+
+      sel.innerHTML = list.length
+        ? list.map(c => `<option value="${escapeHTML(c.id)}" ${String(c.id) === String(selectedId) ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')
+        : `<option value="general">General</option>`;
+    }
+
+    document.getElementById('prod-section')?.addEventListener('change', () => {
+      populateCategorySelect();
+    });
+
+    document.getElementById('filter-prod-area')?.addEventListener('change', renderProducts);
+
+    function renderProducts() {
+      const tbody = document.getElementById('products-tbody');
+      if (!tbody) return;
+      const areaFilter = document.getElementById('filter-prod-area')?.value || 'all';
+
+      const filtered = products.filter(p => {
+        if (areaFilter === 'all') return true;
+        return (p.section || 'productos') === areaFilter;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay ítems en esta área.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const sec = p.section || 'productos';
+        const catObj = categories.find(c => String(c.id) === String(p.category_id));
+        const catName = catObj?.name || p.category || '-';
+        const imgUrl = safeImageUrl(p.image_url);
+        const safeId = escapeHTML(p.id);
+
+        return `
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(p.name)}" class="prod-thumb">
+                <div>
+                  <div class="fw-bold small">${escapeHTML(p.name || '-')}</div>
+                  <div class="text-muted" style="font-size:0.75rem;">${escapeHTML(p.presentation || '')}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="area-badge area-${escapeHTML(sec)}">${escapeHTML(getAreaLabel(sec))}</span></td>
+            <td class="small">${escapeHTML(catName)}</td>
+            <td class="fw-bold">${formatARS(p.price)}</td>
+            <td>${p.is_new ? '<span class="badge rounded-pill" style="background:var(--pronta-sage-soft); color:var(--pronta-charcoal);">Sí</span>' : '<span class="text-muted small">No</span>'}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-sm btn-outline-pronta" onclick="openProductModal('${safeId}')">Editar</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteProduct('${safeId}')" title="Eliminar">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.openProductModal = function (prodId = null) {
+      const form = document.getElementById('product-form');
+      form.reset();
+
+      if (prodId) {
+        const prod = products.find(p => String(p.id) === String(prodId));
+        if (!prod) return;
+        document.getElementById('productModalTitle').textContent = 'Editar Ítem';
+        document.getElementById('prod-edit-mode').value = 'edit';
+        document.getElementById('prod-id').value = prod.id;
+        document.getElementById('prod-name').value = prod.name || '';
+        document.getElementById('prod-price').value = prod.price ?? 0;
+        document.getElementById('prod-section').value = prod.section || 'productos';
+        populateCategorySelect(prod.category_id || prod.category || '');
+        document.getElementById('prod-presentation').value = prod.presentation || '';
+        document.getElementById('prod-image').value = prod.image_url || '';
+        document.getElementById('prod-description').value = prod.description || '';
+        document.getElementById('prod-is-new').checked = Boolean(prod.is_new);
+        renderQtyTiersEditor(prod.qty_tiers || []);
+      } else {
+        document.getElementById('productModalTitle').textContent = 'Nuevo Ítem';
+        document.getElementById('prod-edit-mode').value = 'create';
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-section').value = 'productos';
+        populateCategorySelect();
+        renderQtyTiersEditor([]);
+      }
+
+      new bootstrap.Modal(document.getElementById('productModal')).show();
+    };
+
+    document.getElementById('product-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = document.getElementById('prod-edit-mode').value;
+      const prodId = document.getElementById('prod-id').value;
+      const catVal = document.getElementById('prod-category').value;
+      const catObj = categories.find(c => String(c.id) === String(catVal));
+
+      const payload = {
+        name: document.getElementById('prod-name').value.trim(),
+        price: Number(document.getElementById('prod-price').value || 0),
+        section: document.getElementById('prod-section').value,
+        category_id: catObj ? catObj.id : null,
+        category: catObj ? catObj.name : catVal,
+        presentation: document.getElementById('prod-presentation').value.trim(),
+        image_url: document.getElementById('prod-image').value.trim(),
+        description: document.getElementById('prod-description').value.trim(),
+        is_new: document.getElementById('prod-is-new').checked,
+        qty_tiers: getQtyTiersFromEditor()
+      };
+
+      const res = mode === 'edit' && prodId
+        ? await sb.from('products').update(payload).eq('id', prodId)
+        : await sb.from('products').insert([payload]);
+
+      if (res.error) {
+        showToast('Error al guardar ítem: ' + res.error.message);
+        return;
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+      showToast(mode === 'edit' ? 'Ítem actualizado' : 'Ítem creado');
+      await loadAllData();
+    });
+
+    window.deleteProduct = async function (prodId) {
+      if (!confirm('¿Eliminar este ítem del catálogo?')) return;
+      const { error } = await sb.from('products').delete().eq('id', prodId);
+      if (error) {
+        showToast('Error al eliminar ítem: ' + error.message);
+        return;
+      }
+      showToast('Ítem eliminado');
+      await loadAllData();
+    };
+
+    // ==================== ENVÍOS ====================
+    function renderShipping() {
+      const tbody = document.getElementById('shipping-tbody');
+      if (!tbody) return;
+
+      if (!shippingMethods.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No hay opciones de envío cargadas.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = shippingMethods.map(s => {
+        const safeId = escapeHTML(s.id);
+        const freeFrom = Number(s.free_shipping_threshold || s.threshold || 0);
+        return `
+          <tr>
+            <td class="fw-semibold small">${escapeHTML(s.name || '-')}</td>
+            <td class="small">${formatARS(s.price ?? s.cost ?? 0)}</td>
+            <td class="small">${freeFrom > 0 ? formatARS(freeFrom) : '<span class="text-muted">Sin tope</span>'}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-sm btn-outline-pronta" onclick="openShippingModal('${safeId}')">Editar</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteShipping('${safeId}')" title="Eliminar">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.openShippingModal = function (shipId = null) {
+      const form = document.getElementById('shipping-form');
+      form.reset();
+
+      if (shipId) {
+        const ship = shippingMethods.find(s => String(s.id) === String(shipId));
+        if (!ship) return;
+        document.getElementById('shippingModalTitle').textContent = 'Editar Opción de Envío';
+        document.getElementById('ship-id').value = ship.id;
+        document.getElementById('ship-name').value = ship.name || '';
+        document.getElementById('ship-price').value = ship.price ?? ship.cost ?? 0;
+        document.getElementById('ship-threshold').value = ship.free_shipping_threshold ?? ship.threshold ?? 0;
+      } else {
+        document.getElementById('shippingModalTitle').textContent = 'Nueva Opción de Envío';
+        document.getElementById('ship-id').value = '';
+        document.getElementById('ship-price').value = 0;
+        document.getElementById('ship-threshold').value = 0;
+      }
+
+      new bootstrap.Modal(document.getElementById('shippingModal')).show();
+    };
+
+    document.getElementById('shipping-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const shipId = document.getElementById('ship-id').value;
+      const payload = {
+        name: document.getElementById('ship-name').value.trim(),
+        price: Number(document.getElementById('ship-price').value || 0),
+        free_shipping_threshold: Number(document.getElementById('ship-threshold').value || 0)
+      };
+
+      const res = shipId
+        ? await sb.from('shipping_methods').update(payload).eq('id', shipId)
+        : await sb.from('shipping_methods').insert([payload]);
+
+      if (res.error) {
+        showToast('Error al guardar envío: ' + res.error.message);
+        return;
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById('shippingModal')).hide();
+      showToast('Opción de envío guardada');
+      await loadAllData();
+    });
+    
     // Inicio
     checkSession();
   </script>
