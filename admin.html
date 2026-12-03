@@ -777,11 +777,15 @@ function renderOrders() {
           ? `<div class="mt-1 p-1 px-2 rounded-2 small" style="background:#FFF8E7; border-left:3px solid #D4A3A3; font-size:0.75rem;"><strong>Nota admin:</strong> ${escapeHTML(o.admin_notes)}</div>`
           : '';
 
+        const printBtn = `<button type="button" class="btn btn-sm btn-outline-secondary" onclick="printAdminOrder('${safeOrderId}')" title="Imprimir o descargar PDF">🖨️ PDF</button>`;
+        const emailBtn = o.customer_email
+          ? `<button type="button" class="btn btn-sm btn-outline-pronta" onclick="sendAdminOrderEmail('${safeOrderId}', this)" title="Enviar orden por email">✉️ Email</button>`
+          : '';
         const waBtn = cleanPhone
           ? `<a href="https://wa.me/${escapeHTML(cleanPhone)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success" title="Escribir por WhatsApp">WhatsApp</a>`
           : '';
-
         const editBtn = `<button type="button" class="btn btn-sm btn-outline-pronta" onclick="openOrderEditModal('${safeOrderId}')">Editar</button>`;
+        const deleteBtn = `<button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteAdminOrder('${safeOrderId}')" title="Eliminar pedido">🗑️</button>`;
 
         return `
           <tr>
@@ -810,9 +814,12 @@ function renderOrders() {
               </select>
             </td>
             <td class="text-end">
-              <div class="d-inline-flex gap-1">
+              <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                 ${editBtn}
+                ${printBtn}
+                ${emailBtn}
                 ${waBtn}
+                ${deleteBtn}
               </div>
             </td>
           </tr>
@@ -836,6 +843,171 @@ function renderOrders() {
       document.getElementById('edit-admin-notes').value = order.admin_notes || '';
 
       new bootstrap.Modal(document.getElementById('orderEditModal')).show();
+    };
+
+    window.updateOrderStatus = async function (orderId, newStatus) {
+      const normalized = normalizeOrderStatus(newStatus);
+      const { error } = await sb
+        .from('orders')
+        .update({ status: normalized })
+        .eq('id', orderId);
+
+      if (error) {
+        showToast('Error al cambiar estado: ' + error.message);
+        await loadAllData();
+        return;
+      }
+
+      showToast(`Estado actualizado a "${normalized}"`);
+      await loadAllData();
+    };
+
+    window.deleteAdminOrder = async function (orderId) {
+      const order = orders.find(o => String(o.id) === String(orderId));
+      const code = order?.order_number || String(orderId).slice(0, 8);
+      if (!confirm(`¿Seguro que querés eliminar el pedido #${code}? Esta acción no se puede deshacer.`)) {
+        return;
+      }
+
+      const { error } = await sb
+        .from('orders')
+        .delete()
+        .eq('id', orderId);
+
+      if (error) {
+        showToast('Error al eliminar pedido: ' + error.message);
+        return;
+      }
+
+      showToast(`Pedido #${code} eliminado`);
+      await loadAllData();
+    };
+
+    window.printAdminOrder = function (orderId) {
+      const order = orders.find(o => String(o.id) === String(orderId));
+      if (!order) return;
+
+      const dateStr = order.created_at
+        ? new Date(order.created_at).toLocaleString('es-AR')
+        : '-';
+      const orderCode = order.order_number || String(order.id || '').slice(0, 8);
+
+      const itemsRows = Array.isArray(order.items)
+        ? order.items.map(i => `
+            <tr>
+              <td style="padding:8px; border-bottom:1px solid #eee;">${escapeHTML(i.name || 'Producto')}</td>
+              <td style="padding:8px; border-bottom:1px solid #eee; text-align:center;">${Number(i.qty || 1)}</td>
+              <td style="padding:8px; border-bottom:1px solid #eee; text-align:right;">${formatARS(Number(i.price || 0) * Number(i.qty || 1))}</td>
+            </tr>
+          `).join('')
+        : '';
+
+      const win = window.open('', '_blank', 'width=740,height=860');
+      if (!win) {
+        showToast('Habilitá las ventanas emergentes para imprimir o guardar en PDF.');
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <title>Orden #${escapeHTML(orderCode)} - PRONTA</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #333; padding: 32px; max-width: 680px; margin: auto; }
+            h1 { margin: 0 0 4px; letter-spacing: 2px; }
+            .muted { color: #666; font-size: 13px; }
+            .box { background: #FAF8F6; border: 1px solid #eee; border-radius: 10px; padding: 14px; margin: 16px 0; font-size: 14px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+            th { text-align: left; padding: 8px; border-bottom: 2px solid #D4A3A3; }
+            .total { font-size: 18px; font-weight: bold; text-align: right; margin-top: 16px; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h1>PRONTA</h1>
+              <div class="muted">Comprobante de Orden · Panel Administrador</div>
+            </div>
+            <div style="text-align:right;">
+              <strong>Orden #${escapeHTML(orderCode)}</strong><br>
+              <span class="muted">${escapeHTML(dateStr)}</span><br>
+              <span class="muted">Estado: ${escapeHTML(normalizeOrderStatus(order.status))}</span>
+            </div>
+          </div>
+
+          <div class="box">
+            <strong>Cliente:</strong> ${escapeHTML(order.customer_name || '-')}<br>
+            <strong>Email:</strong> ${escapeHTML(order.customer_email || '-')}<br>
+            <strong>Teléfono:</strong> ${escapeHTML(order.customer_phone || '-')}<br>
+            <strong>Envío:</strong> ${escapeHTML(order.shipping_method || '-')} (${formatARS(order.shipping_cost)})<br>
+            <strong>Dirección / Nota:</strong> ${escapeHTML(order.shipping_address || '-')}<br>
+            <strong>Medio de pago:</strong> ${escapeHTML(order.payment_method || '-')}
+            ${order.admin_notes ? `<br><strong>Nota interna:</strong> ${escapeHTML(order.admin_notes)}` : ''}
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th style="text-align:center;">Cant.</th>
+                <th style="text-align:right;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>${itemsRows}</tbody>
+          </table>
+
+          <div class="total">Total: ${formatARS(order.total)}</div>
+
+          <div class="no-print" style="margin-top:24px; text-align:center;">
+            <button onclick="window.print()" style="padding:10px 20px; background:#333; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+              Imprimir / Guardar PDF
+            </button>
+          </div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 300);
+    };
+
+    window.sendAdminOrderEmail = async function (orderId, btnEl) {
+      const order = orders.find(o => String(o.id) === String(orderId));
+      if (!order || !order.customer_email) {
+        return showToast('El pedido no tiene un email de cliente cargado.');
+      }
+
+      const originalText = btnEl ? btnEl.textContent : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Enviando...';
+      }
+
+      try {
+        const res = await fetch('/api/send-order-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            toEmail: order.customer_email,
+            order
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'No se pudo enviar el correo');
+        }
+        showToast(`Orden enviada por email a ${order.customer_email}`);
+      } catch (err) {
+        showToast('Error al enviar email: ' + err.message);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = originalText || '✉️ Email';
+        }
+      }
     };
 
     document.getElementById('order-edit-form')?.addEventListener('submit', async (e) => {
