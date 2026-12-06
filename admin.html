@@ -1190,7 +1190,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         price: Number(document.getElementById('prod-price').value || 0),
         section: document.getElementById('prod-section').value,
         category_id: catObj ? catObj.id : null,
-        category: catObj ? catObj.name : catVal,
+        category: catObj?.label || catObj?.name || catVal || 'general',
         presentation: document.getElementById('prod-presentation').value.trim(),
         image_url: document.getElementById('prod-image').value.trim(),
         description: document.getElementById('prod-description').value.trim(),
