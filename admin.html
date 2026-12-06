@@ -1197,6 +1197,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         is_new: document.getElementById('prod-is-new').checked,
         qty_tiers: getQtyTiersFromEditor()
       };
+      
       if (mode !== 'edit' || !prodId) {
   const baseSlug = (payload.name || 'item')
     .toLowerCase()
