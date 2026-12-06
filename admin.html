@@ -283,6 +283,23 @@ body {
               </div>
             </div>
           </div>
+          <!-- GESTOR DE ÁREAS DEL CATÁLOGO Y CATEGORÍAS -->
+          <div class="card border-0 rounded-4 mb-4 p-3 p-md-4" style="background:#fff; border:1px solid #EBE6E2 !important;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h5 class="mb-0 brand-serif">Áreas del Catálogo y Categorías</h5>
+                <div class="small text-muted">Cada categoría pertenece a un área específica. Si un área o categoría tiene ítems, te pedirá reasignarlos antes de borrar.</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-pronta rounded-3" onclick="openAreaModal()">+ Nueva Área</button>
+                <button type="button" class="btn btn-sm btn-pronta rounded-3" onclick="openCategoryModal()">+ Nueva Categoría</button>
+              </div>
+            </div>
+
+            <div class="row g-3" id="areas-categories-manager">
+              <div class="col-12 text-muted small">Cargando áreas y categorías...</div>
+            </div>
+          </div>
           <div class="table-card">
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
@@ -563,6 +580,91 @@ body {
           <div class="modal-footer border-top">
             <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" id="btn-save-order-edit" class="btn btn-pronta rounded-3 px-4">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: CREAR / EDITAR ÁREA DEL CATÁLOGO -->
+  <div class="modal fade" id="areaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title brand-serif" id="areaModalTitle">Nueva Área del Catálogo</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="area-form">
+          <div class="modal-body p-4">
+            <input type="hidden" id="area-edit-mode" value="create">
+            <input type="hidden" id="area-original-slug">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Nombre del Área *</label>
+              <input type="text" id="area-name" class="form-control" required placeholder="Ej: Cosmética Corporal, Kits, Servicios">
+            </div>
+            <div class="mb-0">
+              <label class="form-label small fw-bold">Identificador interno (slug)</label>
+              <input type="text" id="area-slug" class="form-control" placeholder="Se genera solo, ej: cosmetica-corporal">
+              <div class="form-text" style="font-size:0.75rem;">Si editás el nombre de un área existente, se actualizarán automáticamente sus categorías y productos asociados.</div>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-pronta rounded-3 px-4">Guardar Área</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR / EDITAR CATEGORÍA -->
+  <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title brand-serif" id="categoryModalTitle">Nueva Categoría</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="category-form">
+          <div class="modal-body p-4">
+            <input type="hidden" id="cat-edit-mode" value="create">
+            <input type="hidden" id="cat-id">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Área del Catálogo a la que pertenece *</label>
+              <select id="cat-section" class="form-select" required></select>
+            </div>
+            <div class="mb-0">
+              <label class="form-label small fw-bold">Nombre de la Categoría *</label>
+              <input type="text" id="cat-label" class="form-control" required placeholder="Ej: Sérums & Oleos, Cremas Faciales">
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-pronta rounded-3 px-4">Guardar Categoría</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REASIGNAR ÍTEMS ANTES DE ELIMINAR ÁREA O CATEGORÍA -->
+  <div class="modal fade" id="reassignDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title brand-serif" id="reassignModalTitle">Reasignar ítems antes de eliminar</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="reassign-delete-form">
+          <div class="modal-body p-4">
+            <p class="small mb-3" id="reassign-warning-text"></p>
+            <div class="mb-0">
+              <label class="form-label small fw-bold" id="reassign-target-label">Mover ítems hacia:</label>
+              <select id="reassign-target-select" class="form-select" required></select>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger rounded-3 px-4">Reasignar y Eliminar</button>
           </div>
         </form>
       </div>
@@ -1093,6 +1195,400 @@ function getQtyTiersFromEditor() {
 document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
   addQtyTierRow('', '');
 });
+    // ==================== ÁREAS DEL CATÁLOGO Y CATEGORÍAS ====================
+    const DEFAULT_AREAS = [
+      { slug: 'productos', label: 'Producto' },
+      { slug: 'kits', label: 'Kits & Gift' },
+      { slug: 'servicios', label: 'Servicio' }
+    ];
+
+    let catalogAreas = [...DEFAULT_AREAS];
+    let pendingDeleteAction = null;
+
+    function slugifyArea(text) {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'area';
+    }
+
+    function buildAreasList() {
+      const map = new Map();
+      DEFAULT_AREAS.forEach(a => map.set(a.slug, { ...a }));
+
+      (categories || []).forEach(c => {
+        if (c.section) {
+          const slug = String(c.section).trim();
+          if (!map.has(slug)) {
+            map.set(slug, { slug, label: getAreaLabel(slug) });
+          }
+        }
+        if (c.is_area_meta && c.slug) {
+          map.set(c.slug, { slug: c.slug, label: c.label || c.name || c.slug });
+        }
+      });
+
+      const savedCustomAreas = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]');
+      savedCustomAreas.forEach(a => {
+        if (a?.slug) map.set(a.slug, { slug: a.slug, label: a.label || a.slug });
+      });
+
+      catalogAreas = Array.from(map.values());
+      syncAreaSelects();
+    }
+
+    function syncAreaSelects() {
+      const filterSel = document.getElementById('filter-prod-area');
+      const prodSecSel = document.getElementById('prod-section');
+      const catSecSel = document.getElementById('cat-section');
+
+      if (filterSel) {
+        const prev = filterSel.value || 'all';
+        filterSel.innerHTML = `<option value="all">Todas las áreas</option>` +
+          catalogAreas.map(a => `<option value="${escapeHTML(a.slug)}">${escapeHTML(a.label)}</option>`).join('');
+        filterSel.value = Array.from(filterSel.options).some(o => o.value === prev) ? prev : 'all';
+      }
+
+      if (prodSecSel) {
+        const prev = prodSecSel.value;
+        prodSecSel.innerHTML = catalogAreas.map(a =>
+          `<option value="${escapeHTML(a.slug)}">${escapeHTML(a.label)}</option>`
+        ).join('');
+        if (prev && Array.from(prodSecSel.options).some(o => o.value === prev)) {
+          prodSecSel.value = prev;
+        }
+      }
+
+      if (catSecSel) {
+        const prev = catSecSel.value;
+        catSecSel.innerHTML = catalogAreas.map(a =>
+          `<option value="${escapeHTML(a.slug)}">${escapeHTML(a.label)}</option>`
+        ).join('');
+        if (prev && Array.from(catSecSel.options).some(o => o.value === prev)) {
+          catSecSel.value = prev;
+        }
+      }
+    }
+
+    const _origGetAreaLabel = getAreaLabel;
+    getAreaLabel = function (section) {
+      const found = catalogAreas.find(a => a.slug === section);
+      if (found) return found.label;
+      return _origGetAreaLabel(section);
+    };
+
+    function renderAreasAndCategoriesManager() {
+      buildAreasList();
+      const box = document.getElementById('areas-categories-manager');
+      if (!box) return;
+
+      const realCategories = categories.filter(c => !c.is_area_meta);
+
+      box.innerHTML = catalogAreas.map(area => {
+        const areaCats = realCategories.filter(c => (c.section || 'productos') === area.slug);
+        const areaItemsCount = products.filter(p => (p.section || 'productos') === area.slug).length;
+
+        const catsHtml = areaCats.length
+          ? areaCats.map(cat => {
+              const catName = escapeHTML(cat.label || cat.name || cat.id);
+              const catCount = products.filter(p =>
+                String(p.category_id) === String(cat.id) ||
+                String(p.category || '').toLowerCase() === String(cat.id).toLowerCase() ||
+                String(p.category || '').toLowerCase() === catName.toLowerCase()
+              ).length;
+
+              return `
+                <div class="d-flex justify-content-between align-items-center py-1 px-2 rounded-2" style="background:#FAF8F6;">
+                  <span class="small">${catName} <span class="text-muted">(${catCount})</span></span>
+                  <span class="d-inline-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-link p-0 text-dark text-decoration-none" onclick="openCategoryModal('${escapeHTML(cat.id)}')" title="Editar categoría">✏️</button>
+                    <button type="button" class="btn btn-sm btn-link p-0 text-danger text-decoration-none" onclick="requestDeleteCategory('${escapeHTML(cat.id)}')" title="Eliminar categoría">🗑️</button>
+                  </span>
+                </div>
+              `;
+            }).join('')
+          : '<div class="small text-muted fst-italic">Sin categorías en esta área.</div>';
+
+        return `
+          <div class="col-md-6 col-xl-4">
+            <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between" style="border-color:#EBE6E2 !important;">
+              <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <span class="area-badge area-${escapeHTML(area.slug)}">${escapeHTML(area.label)}</span>
+                    <div class="text-muted mt-1" style="font-size:0.75rem;">${areaItemsCount} ítem(s) en esta área</div>
+                  </div>
+                  <div class="d-inline-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-pronta py-0 px-2" onclick="openAreaModal('${escapeHTML(area.slug)}')">Editar</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="requestDeleteArea('${escapeHTML(area.slug)}')" title="Eliminar área">×</button>
+                  </div>
+                </div>
+                <div class="d-flex flex-column gap-1 mt-2">${catsHtml}</div>
+              </div>
+              <div class="mt-3 pt-2 border-top text-end">
+                <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none small" onclick="openCategoryModal(null, '${escapeHTML(area.slug)}')">+ Agregar categoría aquí</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openAreaModal = function (areaSlug = null) {
+      document.getElementById('area-form').reset();
+      if (areaSlug) {
+        const area = catalogAreas.find(a => a.slug === areaSlug);
+        if (!area) return;
+        document.getElementById('areaModalTitle').textContent = 'Editar Área del Catálogo';
+        document.getElementById('area-edit-mode').value = 'edit';
+        document.getElementById('area-original-slug').value = area.slug;
+        document.getElementById('area-name').value = area.label;
+        document.getElementById('area-slug').value = area.slug;
+      } else {
+        document.getElementById('areaModalTitle').textContent = 'Nueva Área del Catálogo';
+        document.getElementById('area-edit-mode').value = 'create';
+        document.getElementById('area-original-slug').value = '';
+      }
+      new bootstrap.Modal(document.getElementById('areaModal')).show();
+    };
+
+    document.getElementById('area-name')?.addEventListener('input', (e) => {
+      const mode = document.getElementById('area-edit-mode')?.value;
+      const slugInput = document.getElementById('area-slug');
+      if (mode === 'create' && slugInput) {
+        slugInput.value = slugifyArea(e.target.value);
+      }
+    });
+
+    document.getElementById('area-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = document.getElementById('area-edit-mode').value;
+      const oldSlug = document.getElementById('area-original-slug').value;
+      const label = document.getElementById('area-name').value.trim();
+      const newSlug = slugifyArea(document.getElementById('area-slug').value || label);
+
+      if (!label || !newSlug) return;
+
+      const savedCustomAreas = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]')
+        .filter(a => a.slug !== oldSlug && a.slug !== newSlug);
+      savedCustomAreas.push({ slug: newSlug, label });
+      localStorage.setItem('pronta_custom_areas_v1', JSON.stringify(savedCustomAreas));
+
+      if (mode === 'edit' && oldSlug) {
+        if (oldSlug !== newSlug) {
+          await sb.from('categories').update({ section: newSlug }).eq('section', oldSlug);
+          await sb.from('products').update({ section: newSlug }).eq('section', oldSlug);
+        }
+        showToast('Área actualizada');
+      } else {
+        showToast('Área creada');
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById('areaModal')).hide();
+      await loadAllData();
+    });
+
+    window.requestDeleteArea = function (areaSlug) {
+      const area = catalogAreas.find(a => a.slug === areaSlug);
+      if (!area) return;
+      if (catalogAreas.length <= 1) {
+        return showToast('Debe quedar al menos un área en el catálogo.');
+      }
+
+      const affectedProducts = products.filter(p => (p.section || 'productos') === areaSlug);
+      const affectedCats = categories.filter(c => !c.is_area_meta && (c.section || 'productos') === areaSlug);
+
+      if (!affectedProducts.length && !affectedCats.length) {
+        if (!confirm(`¿Eliminar el área "${area.label}"?`)) return;
+        finalizeDeleteArea(areaSlug, null);
+        return;
+      }
+
+      const otherAreas = catalogAreas.filter(a => a.slug !== areaSlug);
+      pendingDeleteAction = { type: 'area', id: areaSlug };
+
+      document.getElementById('reassignModalTitle').textContent = `Eliminar área "${area.label}"`;
+      document.getElementById('reassign-warning-text').innerHTML =
+        `Esta área tiene <strong>${affectedProducts.length} producto(s)/ítem(s)</strong> y <strong>${affectedCats.length} categoría(s)</strong> asociadas. Elegí a qué otra área querés moverlos antes de eliminarla:`;
+      document.getElementById('reassign-target-label').textContent = 'Área destino:';
+      document.getElementById('reassign-target-select').innerHTML = otherAreas.map(a =>
+        `<option value="${escapeHTML(a.slug)}">${escapeHTML(a.label)}</option>`
+      ).join('');
+
+      new bootstrap.Modal(document.getElementById('reassignDeleteModal')).show();
+    };
+
+    async function finalizeDeleteArea(oldSlug, targetSlug) {
+      if (targetSlug) {
+        await sb.from('categories').update({ section: targetSlug }).eq('section', oldSlug);
+        await sb.from('products').update({ section: targetSlug }).eq('section', oldSlug);
+      }
+      const savedCustomAreas = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]')
+        .filter(a => a.slug !== oldSlug);
+      localStorage.setItem('pronta_custom_areas_v1', JSON.stringify(savedCustomAreas));
+
+      // Si era una de las áreas base, la ocultamos en localStorage para que no reaparezca
+      const hiddenDefaults = JSON.parse(localStorage.getItem('pronta_hidden_default_areas_v1') || '[]');
+      if (DEFAULT_AREAS.some(d => d.slug === oldSlug) && !hiddenDefaults.includes(oldSlug)) {
+        hiddenDefaults.push(oldSlug);
+        localStorage.setItem('pronta_hidden_default_areas_v1', JSON.stringify(hiddenDefaults));
+      }
+
+      showToast('Área eliminada');
+      await loadAllData();
+    }
+
+    const _origBuildAreasList = buildAreasList;
+    buildAreasList = function () {
+      _origBuildAreasList();
+      const hiddenDefaults = JSON.parse(localStorage.getItem('pronta_hidden_default_areas_v1') || '[]');
+      const savedCustom = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]');
+      const hasAnyItemsOrCats = products.length > 0 || categories.length > 0;
+      if (hasAnyItemsOrCats && hiddenDefaults.length) {
+        catalogAreas = catalogAreas.filter(a =>
+          !hiddenDefaults.includes(a.slug) || savedCustom.some(c => c.slug === a.slug)
+        );
+      }
+      if (!catalogAreas.length) {
+        catalogAreas = [...DEFAULT_AREAS];
+      }
+      syncAreaSelects();
+    };
+
+    window.openCategoryModal = function (catId = null, presetSection = null) {
+      document.getElementById('category-form').reset();
+      syncAreaSelects();
+
+      if (catId) {
+        const cat = categories.find(c => String(c.id) === String(catId));
+        if (!cat) return;
+        document.getElementById('categoryModalTitle').textContent = 'Editar Categoría';
+        document.getElementById('cat-edit-mode').value = 'edit';
+        document.getElementById('cat-id').value = cat.id;
+        document.getElementById('cat-section').value = cat.section || 'productos';
+        document.getElementById('cat-label').value = cat.label || cat.name || '';
+      } else {
+        document.getElementById('categoryModalTitle').textContent = 'Nueva Categoría';
+        document.getElementById('cat-edit-mode').value = 'create';
+        document.getElementById('cat-id').value = '';
+        document.getElementById('cat-section').value = presetSection || catalogAreas[0]?.slug || 'productos';
+      }
+
+      new bootstrap.Modal(document.getElementById('categoryModal')).show();
+    };
+
+    document.getElementById('category-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = document.getElementById('cat-edit-mode').value;
+      const catId = document.getElementById('cat-id').value;
+      const section = document.getElementById('cat-section').value;
+      const label = document.getElementById('cat-label').value.trim();
+      if (!label || !section) return;
+
+      const payload = {
+        label,
+        section
+      };
+
+      if (mode === 'edit' && catId) {
+        const { error } = await sb.from('categories').update(payload).eq('id', catId);
+        if (error) {
+          showToast('Error al editar categoría: ' + error.message);
+          return;
+        }
+        await sb.from('products').update({ section }).eq('category_id', catId);
+        showToast('Categoría actualizada');
+      } else {
+        const slugId = `${slugifyArea(label)}-${Date.now().toString(36).slice(-4)}`;
+        const { error } = await sb.from('categories').insert([{ id: slugId, ...payload }]);
+        if (error) {
+          showToast('Error al crear categoría: ' + error.message);
+          return;
+        }
+        showToast('Categoría creada');
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide();
+      await loadAllData();
+    });
+
+    window.requestDeleteCategory = function (catId) {
+      const cat = categories.find(c => String(c.id) === String(catId));
+      if (!cat) return;
+
+      const catName = cat.label || cat.name || cat.id;
+      const affectedProducts = products.filter(p =>
+        String(p.category_id) === String(cat.id) ||
+        String(p.category || '').toLowerCase() === String(cat.id).toLowerCase() ||
+        String(p.category || '').toLowerCase() === String(catName).toLowerCase()
+      );
+
+      if (!affectedProducts.length) {
+        if (!confirm(`¿Eliminar la categoría "${catName}"?`)) return;
+        finalizeDeleteCategory(cat.id, null);
+        return;
+      }
+
+      const otherCats = categories.filter(c => !c.is_area_meta && String(c.id) !== String(cat.id));
+      if (!otherCats.length) {
+        return showToast(`No podés eliminar "${catName}" porque tiene ${affectedProducts.length} ítem(s) y no hay otra categoría donde moverlos.`);
+      }
+
+      pendingDeleteAction = { type: 'category', id: cat.id };
+      document.getElementById('reassignModalTitle').textContent = `Eliminar categoría "${catName}"`;
+      document.getElementById('reassign-warning-text').innerHTML =
+        `Esta categoría tiene <strong>${affectedProducts.length} producto(s)/ítem(s)</strong> asignados. Elegí a qué otra categoría querés moverlos antes de eliminarla:`;
+      document.getElementById('reassign-target-label').textContent = 'Categoría destino:';
+      document.getElementById('reassign-target-select').innerHTML = otherCats.map(c =>
+        `<option value="${escapeHTML(c.id)}">${escapeHTML(c.label || c.name || c.id)} (${escapeHTML(getAreaLabel(c.section || 'productos'))})</option>`
+      ).join('');
+
+      new bootstrap.Modal(document.getElementById('reassignDeleteModal')).show();
+    };
+
+    async function finalizeDeleteCategory(oldCatId, targetCatId) {
+      if (targetCatId) {
+        const targetCat = categories.find(c => String(c.id) === String(targetCatId));
+        const updatePayload = {
+          category_id: targetCatId,
+          category: targetCatId
+        };
+        if (targetCat?.section) updatePayload.section = targetCat.section;
+        await sb.from('products').update(updatePayload).eq('category_id', oldCatId);
+      }
+
+      const { error } = await sb.from('categories').delete().eq('id', oldCatId);
+      if (error) {
+        showToast('Error al eliminar categoría: ' + error.message);
+        return;
+      }
+      showToast('Categoría eliminada');
+      await loadAllData();
+    }
+
+    document.getElementById('reassign-delete-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendingDeleteAction) return;
+      const targetVal = document.getElementById('reassign-target-select').value;
+      const action = pendingDeleteAction;
+      pendingDeleteAction = null;
+
+      bootstrap.Modal.getInstance(document.getElementById('reassignDeleteModal')).hide();
+
+      if (action.type === 'area') {
+        await finalizeDeleteArea(action.id, targetVal);
+      } else if (action.type === 'category') {
+        await finalizeDeleteCategory(action.id, targetVal);
+      }
+    });
+
+    const _origLoadAllData = window.loadAllData;
+    window.loadAllData = async function () {
+      await _origLoadAllData();
+      renderAreasAndCategoriesManager();
+    };
     // ==================== PRODUCTOS, KITS Y SERVICIOS ====================
     function populateCategorySelect(selectedId = '') {
       const sel = document.getElementById('prod-category');
