@@ -1134,7 +1134,7 @@ const cartTotals = getCartTotals();
   paymentMsg += `\nEnvío: ${totals.shippingName} (${totals.shippingCost === 0 ? 'Gratis' : formatARS(totals.shippingCost)})`;
   paymentMsg += `\nMedio de pago: Transferencia Bancaria (5% OFF)\nTotal a transferir: ${formatARS(totals.total)}`;
 
-  if (totals.paymentMethod === 'efectivo') {
+if (totals.paymentMethod === 'efectivo') {
     amountSummaryHTML = `
       <div class="d-flex justify-content-between"><span>Subtotal productos:</span><span>${formatARS(cartTotals.rawSubtotal)}</span></div>
       ${qtyDiscHtml}
@@ -1142,14 +1142,14 @@ const cartTotals = getCartTotals();
       ${shippingHtml}
       <hr class="my-2">
       <div class="d-flex justify-content-between fw-bold"><span>Total con descuentos:</span><span>${formatARS(totals.total)}</span></div>
-      <div class="d-flex justify-content-between text-pronta fw-bold"><span>Seña a transferir ahora (50%):</span><span>${formatARS(totals.senaAmount)}</span></div>
+      <div class="d-flex justify-content-between text-pronta fw-bold"><span>Seña a transferir ahora (${PRONTA_CONFIG.senaPercent}%):</span><span>${formatARS(totals.senaAmount)}</span></div>
       <div class="d-flex justify-content-between"><span>Saldo restante en efectivo:</span><span>${formatARS(totals.cashRest)}</span></div>
     `;
     paymentMsg = `Subtotal lista: ${formatARS(cartTotals.rawSubtotal)}`;
     if (cartTotals.qtyDiscountTotal > 0) paymentMsg += `\nDescuento por cantidad: -${formatARS(cartTotals.qtyDiscountTotal)}`;
     if (totals.discount > 0) paymentMsg += `\nDescuento 5% OFF: -${formatARS(totals.discount)}`;
     paymentMsg += `\nEnvío: ${totals.shippingName} (${totals.shippingCost === 0 ? 'Gratis' : formatARS(totals.shippingCost)})`;
-    paymentMsg += `\nMedio de pago: Efectivo con seña (5% OFF)\nTotal: ${formatARS(totals.total)}\nSeña a transferir (50%): ${formatARS(totals.senaAmount)}\nRestante en efectivo: ${formatARS(totals.cashRest)}`;
+    paymentMsg += `\nMedio de pago: Efectivo con seña (5% OFF)\nTotal: ${formatARS(totals.total)}\nSeña a transferir (${PRONTA_CONFIG.senaPercent}%): ${formatARS(totals.senaAmount)}\nRestante en efectivo: ${formatARS(totals.cashRest)}`;
   }
 
   const waMessage = `¡Hola PRONTA! Acabo de realizar un pedido (#${savedOrderId}):\n\n` +
