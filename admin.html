@@ -1088,9 +1088,9 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
       const filteredCats = categories.filter(c => !c.section || c.section === section);
       const list = filteredCats.length ? filteredCats : categories;
 
-      sel.innerHTML = list.length
-        ? list.map(c => `<option value="${escapeHTML(c.id)}" ${String(c.id) === String(selectedId) ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')
-        : `<option value="general">General</option>`;
+     sel.innerHTML = list.length
+    ? list.map(c => `<option value="${escapeHTML(c.id)}" ${String(c.id) === String(selectedId) ? 'selected' : ''}>${escapeHTML(c.label || c.name || c.id)}</option>`).join('')
+    : `<option value="general">General</option>`;
     }
 
     document.getElementById('prod-section')?.addEventListener('change', () => {
@@ -1117,7 +1117,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
       tbody.innerHTML = filtered.map(p => {
         const sec = p.section || 'productos';
         const catObj = categories.find(c => String(c.id) === String(p.category_id));
-        const catName = catObj?.name || p.category || '-';
+        const catName = catObj?.label || catObj?.name || p.category || '-';
         const imgUrl = safeImageUrl(p.image_url);
         const safeId = escapeHTML(p.id);
 
