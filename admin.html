@@ -382,7 +382,7 @@ body {
 <ul id="cart-rules-view" class="list-unstyled small d-flex flex-column gap-2 mb-0">
   <li>✅ <strong>Mercado Pago:</strong> Conectado a <code>/api/create-preference</code>.</li>
   <li>✅ <strong>Transferencia Bancaria:</strong> 5% OFF automático · Banco Naranja (Alias: <code>pronta.ok</code>).</li>
-  <li>✅ <strong>Efectivo con Seña:</strong> 5% OFF + Seña del 50% por transferencia.</li>
+  <li>✅ <strong>Efectivo con Seña:</strong> 5% OFF + Seña del 30% por transferencia.</li>
   <li>✅ <strong>Limpiezas Faciales:</strong> Coordinación directa por WhatsApp (no pasan por carrito).</li>
 </ul>
 
@@ -639,15 +639,27 @@ body {
       return 'Producto';
     }
 
-    // ==================== AUTENTICACIÓN ====================
+  // ==================== AUTENTICACIÓN ====================
+    const ADMIN_EMAIL = 'prontacosmetica@gmail.com';
+
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
+      const userEmail = (session?.user?.email || '').trim().toLowerCase();
+
+      if (session && userEmail === ADMIN_EMAIL.toLowerCase()) {
         document.getElementById('login-view').classList.add('d-none');
         document.getElementById('admin-app').classList.remove('d-none');
         document.getElementById('admin-user-email').textContent = session.user.email;
         await loadAllData();
       } else {
+        if (session) {
+          await sb.auth.signOut();
+          const errBox = document.getElementById('login-error');
+          if (errBox) {
+            errBox.textContent = `Esta cuenta (${session.user.email}) no tiene permisos de administrador.`;
+            errBox.classList.remove('d-none');
+          }
+        }
         document.getElementById('login-view').classList.remove('d-none');
         document.getElementById('admin-app').classList.add('d-none');
       }
