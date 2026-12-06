@@ -996,28 +996,32 @@ async function handleCheckoutSubmit(e) {
   };
 
   let savedOrderId = 'PR-' + Date.now().toString().slice(-6);
+const orderPayload = {
+    customer_name: name,
+    customer_email: email,
+    customer_phone: phone,
+    shipping_address: address,
+    shipping_method: totals.shippingName,
+    shipping_cost: totals.shippingCost,
+    payment_method: paymentLabels[totals.paymentMethod],
+    items: cart,
+    total: totals.total,
+    status: 'Pendiente'
+  };
+
   try {
-  await fetch('/api/send-order-email', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      toEmail: email,
-      adminCopyEmail: 'mariaagustinalopez.00@gmail.com',
-      order: {
-        id: savedOrderId,
-        customer_name: name,
-        customer_email: email,
-        customer_phone: phone,
-        shipping_address: address,
-        shipping_method: totals.shippingName,
-        shipping_cost: totals.shippingCost,
-        payment_method: paymentLabels[totals.paymentMethod],
-        items: cart,
-        total: totals.total,
-        status: 'Pendiente'
-      }
-    })
-  });
+    await fetch('/api/send-order-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        toEmail: email,
+        adminCopyEmail: 'mariaagustinalopez.00@gmail.com',
+        order: {
+          id: savedOrderId,
+          ...orderPayload
+        }
+      })
+    });
 } catch (mailErr) {
   console.warn('Error al enviar correo automático:', mailErr);
 }
