@@ -1009,8 +1009,9 @@ async function handleCheckoutSubmit(e) {
     efectivo: 'Efectivo con seña 30% (5% OFF)'
   };
 
-  let savedOrderId = 'PR-' + Date.now().toString().slice(-6);
-const orderPayload = {
+let savedOrderId = 'PR-' + Date.now().toString().slice(-6);
+  const orderPayload = {
+    user_id: currentAuthUser?.id || null,
     customer_name: name,
     customer_email: email,
     customer_phone: phone,
@@ -1022,6 +1023,32 @@ const orderPayload = {
     total: totals.total,
     status: 'Pendiente'
   };
+
+  try {
+    if (currentAuthUser) {
+      const { data, error } = await sb
+        .from('orders')
+        .insert([orderPayload])
+        .select('id')
+        .single();
+
+      if (!error && data?.id) {
+        savedOrderId = data.id;
+      } else if (error) {
+        console.warn('Aviso al insertar orden en Supabase:', error.message);
+      }
+    } else {
+      const { error } = await sb
+        .from('orders')
+        .insert([orderPayload]);
+
+      if (error) {
+        console.warn('Aviso al insertar orden como invitado:', error.message);
+      }
+    }
+  } catch (err) {
+    console.warn('Error guardando orden:', err);
+  }
 
   try {
     await fetch('/api/send-order-email', {
@@ -1036,22 +1063,11 @@ const orderPayload = {
         }
       })
     });
-} catch (mailErr) {
-  console.warn('Error al enviar correo automático:', mailErr);
-}
-try {
-    const { data, error } = await sb.from('orders').insert([orderPayload]).select();
-    if (!error && data && data[0] && data[0].id) {
-      savedOrderId = data[0].id;
-    } else if (error) {
-      console.warn('Aviso al insertar orden en Supabase:', error.message);
-    }
-  } catch (err) {
-    console.warn('Error guardando orden:', err);
+  } catch (mailErr) {
+    console.warn('Error al enviar correo automático:', mailErr);
   }
 
   localStorage.setItem('pronta_last_order', savedOrderId);
-
   if (totals.paymentMethod === 'mercadopago') {
     try {
       const response = await fetch('/api/create-preference', {
