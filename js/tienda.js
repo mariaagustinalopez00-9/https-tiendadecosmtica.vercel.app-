@@ -234,7 +234,7 @@ async function fetchAndApplyCustomerProfile(user) {
   if (!user) return;
   try {
     const { data, error } = await sb
-      .from('customer_profiles')
+      .from('')
       .select('*')
       .eq('id', user.id)
       .maybeSingle();
@@ -253,7 +253,6 @@ async function fetchAndApplyCustomerProfile(user) {
     localStorage.setItem('pronta_customer_v1', JSON.stringify(customerProfile));
     syncCustomerProfileUI();
   } catch (err) {
-    console.warn('No se pudo cargar customer_profiles:', err);
     customerProfile = {
       id: user.id,
       name: user.user_metadata?.full_name || '',
@@ -285,6 +284,39 @@ function handleMercadoPagoReturn() {
 }
 
 // Cargar datos reales desde Supabase
+async function loadStoreData() {
+  try {
+    const [catRes, prodRes, shipRes, areaRes] = await Promise.all([
+      sb.from('categories').select('*'),
+      sb.from('products').select('*').order('created_at', { ascending: false }),
+      sb.from('shipping_methods').select('*'),
+      sb.from('areas').select('*').order('sort_order', { ascending: true })
+    ]);
+
+    allCategories = catRes.data || [];
+    allProducts = prodRes.data || [];
+    allShippingMethods = shipRes.data || [];
+
+    if (!areaRes.error && Array.isArray(areaRes.data) && areaRes.data.length) {
+      allAreas = areaRes.data.map(a => ({
+        id: a.id,
+        slug: a.slug,
+        label: a.label,
+        is_active: a.is_active !== false,
+        requires_whatsapp: Boolean(a.requires_whatsapp),
+        sort_order: Number(a.sort_order || 0)
+      }));
+      activeAreas = allAreas.filter(a => a.is_active !== false);
+    }
+
+    renderCategories();
+    renderCatalog();
+    renderNewlyArrived();
+    populateShippingOptions();
+  } catch (err) {
+    console.warn('Error cargando datos de la tienda:', err);
+  }
+}
 async function loadStoreData() {
   try {
     const [catRes, prodRes, shipRes] = await Promise.all([
@@ -413,7 +445,18 @@ function buildCreaTuCosmeticaCard() {
     </div>
   `;
 }
+// ==================== CATÁLOGO UNIFICADO SIN DUPLICADOS ====================
+function getCatalogItemsWithServices() {
+  const dbServices = (allProducts || []).filter(p => (p.section || '').toLowerCase() === 'servicios');
+  const fallbackServices = typeof LIMPIEZAS_SERVICES !== 'undefined' && Array.isArray(LIMPIEZAS_SERVICES)
+    ? LIMPIEZAS_SERVICES
+    : [];
 
+  const nonServiceItems = (allProducts || []).filter(p => (p.section || '').toLowerCase() !== 'servicios');
+  const servicesToUse = dbServices.length ? dbServices : fallbackServices;
+
+  return [...nonServiceItems, ...servicesToUse].filter(item => isAreaActive(item.section || 'productos'));
+}
 function renderCatalog() {
   const grid = document.getElementById('products-grid');
   const statusEl = document.getElementById('catalog-filter-status');
@@ -424,7 +467,7 @@ function renderCatalog() {
     subBar.classList.toggle('d-none', activeSection !== 'servicios');
   }
 
-  const combinedCatalog = [...allProducts, ...LIMPIEZAS_SERVICES];
+  const combinedCatalog = getCatalogItemsWithServices();
 
   if (activeSection === 'servicios' && activeServiceSub === 'crea') {
     const creaItems = combinedCatalog.filter(
