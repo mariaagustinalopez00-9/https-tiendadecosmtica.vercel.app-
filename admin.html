@@ -1197,6 +1197,15 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         is_new: document.getElementById('prod-is-new').checked,
         qty_tiers: getQtyTiersFromEditor()
       };
+      if (mode !== 'edit' || !prodId) {
+  const baseSlug = (payload.name || 'item')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  payload.id = `${baseSlug || 'prod'}-${Date.now().toString(36)}`;
+}
 
       const res = mode === 'edit' && prodId
         ? await sb.from('products').update(payload).eq('id', prodId)
