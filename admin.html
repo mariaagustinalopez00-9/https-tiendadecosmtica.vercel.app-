@@ -1213,9 +1213,9 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
 });
     // ==================== ÁREAS DEL CATÁLOGO Y CATEGORÍAS ====================
     const DEFAULT_AREAS = [
-      { slug: 'productos', label: 'Producto' },
-      { slug: 'kits', label: 'Kits & Gift' },
-      { slug: 'servicios', label: 'Servicio' }
+      { id: 'area-productos', slug: 'productos', label: 'Productos', is_active: true, requires_whatsapp: false, sort_order: 1 },
+      { id: 'area-kits', slug: 'kits', label: 'Kits & Gift', is_active: true, requires_whatsapp: false, sort_order: 2 },
+      { id: 'area-servicios', slug: 'servicios', label: 'Servicios', is_active: true, requires_whatsapp: false, sort_order: 3 }
     ];
 
     let catalogAreas = [...DEFAULT_AREAS];
@@ -1230,31 +1230,6 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         .replace(/^-|-$/g, '') || 'area';
     }
 
-    function buildAreasList() {
-      const map = new Map();
-      DEFAULT_AREAS.forEach(a => map.set(a.slug, { ...a }));
-
-      (categories || []).forEach(c => {
-        if (c.section) {
-          const slug = String(c.section).trim();
-          if (!map.has(slug)) {
-            map.set(slug, { slug, label: getAreaLabel(slug) });
-          }
-        }
-        if (c.is_area_meta && c.slug) {
-          map.set(c.slug, { slug: c.slug, label: c.label || c.name || c.slug });
-        }
-      });
-
-      const savedCustomAreas = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]');
-      savedCustomAreas.forEach(a => {
-        if (a?.slug) map.set(a.slug, { slug: a.slug, label: a.label || a.slug });
-      });
-
-      catalogAreas = Array.from(map.values());
-      syncAreaSelects();
-    }
-
     function syncAreaSelects() {
       const filterSel = document.getElementById('filter-prod-area');
       const prodSecSel = document.getElementById('prod-section');
@@ -1263,7 +1238,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
       if (filterSel) {
         const prev = filterSel.value || 'all';
         filterSel.innerHTML = `<option value="all">Todas las áreas</option>` +
-          catalogAreas.map(a => `<option value="${escapeHTML(a.slug)}">${escapeHTML(a.label)}</option>`).join('');
+          catalogAreas.map(a => `<option value="${escapeHTML(a.slug)}">${escapeHTML(a.label)}${a.is_active === false ? ' (Pausada)' : ''}</option>`).join('');
         filterSel.value = Array.from(filterSel.options).some(o => o.value === prev) ? prev : 'all';
       }
 
@@ -1296,13 +1271,14 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
     };
 
     function renderAreasAndCategoriesManager() {
-      buildAreasList();
+      syncAreaSelects();
       const box = document.getElementById('areas-categories-manager');
       if (!box) return;
 
       const realCategories = categories.filter(c => !c.is_area_meta);
 
       box.innerHTML = catalogAreas.map(area => {
+        const isActive = area.is_active !== false;
         const areaCats = realCategories.filter(c => (c.section || 'productos') === area.slug);
         const areaItemsCount = products.filter(p => (p.section || 'productos') === area.slug).length;
 
@@ -1327,16 +1303,24 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
             }).join('')
           : '<div class="small text-muted fst-italic">Sin categorías en esta área.</div>';
 
+        const statusBadge = isActive
+          ? '<span class="badge rounded-pill" style="background:var(--pronta-sage-soft); color:#3D5235;">Habilitada</span>'
+          : '<span class="badge rounded-pill bg-secondary text-white">Pausada</span>';
+
         return `
           <div class="col-md-6 col-xl-4">
-            <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between" style="border-color:#EBE6E2 !important;">
+            <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between ${isActive ? '' : 'opacity-75'}" style="border-color:#EBE6E2 !important;">
               <div>
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                   <div>
-                    <span class="area-badge area-${escapeHTML(area.slug)}">${escapeHTML(area.label)}</span>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <span class="area-badge area-${escapeHTML(area.slug)}">${escapeHTML(area.label)}</span>
+                      ${statusBadge}
+                    </div>
                     <div class="text-muted mt-1" style="font-size:0.75rem;">${areaItemsCount} ítem(s) en esta área</div>
                   </div>
                   <div class="d-inline-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="toggleAreaActive('${escapeHTML(area.slug)}')" title="${isActive ? 'Pausar área' : 'Habilitar área'}">${isActive ? 'Pausar' : 'Activar'}</button>
                     <button type="button" class="btn btn-sm btn-outline-pronta py-0 px-2" onclick="openAreaModal('${escapeHTML(area.slug)}')">Editar</button>
                     <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="requestDeleteArea('${escapeHTML(area.slug)}')" title="Eliminar área">×</button>
                   </div>
@@ -1351,6 +1335,24 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         `;
       }).join('');
     }
+
+    window.toggleAreaActive = async function (areaSlug) {
+      const area = catalogAreas.find(a => a.slug === areaSlug);
+      if (!area) return;
+      const nextActive = !(area.is_active !== false);
+
+      const { error } = await sb
+        .from('areas')
+        .update({ is_active: nextActive })
+        .eq('slug', areaSlug);
+
+      if (error) {
+        return showToast('Error al cambiar estado del área: ' + error.message);
+      }
+
+      showToast(nextActive ? `Área "${area.label}" habilitada` : `Área "${area.label}" pausada`);
+      await loadAllData();
+    };
 
     window.openAreaModal = function (areaSlug = null) {
       document.getElementById('area-form').reset();
@@ -1387,19 +1389,38 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
 
       if (!label || !newSlug) return;
 
-      const savedCustomAreas = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]')
-        .filter(a => a.slug !== oldSlug && a.slug !== newSlug);
-      savedCustomAreas.push({ slug: newSlug, label });
-      localStorage.setItem('pronta_custom_areas_v1', JSON.stringify(savedCustomAreas));
-
       if (mode === 'edit' && oldSlug) {
+        const { error } = await sb
+          .from('areas')
+          .update({ label, slug: newSlug })
+          .eq('slug', oldSlug);
+
+        if (error) {
+          return showToast('Error al editar área: ' + error.message);
+        }
+
         if (oldSlug !== newSlug) {
           await sb.from('categories').update({ section: newSlug }).eq('section', oldSlug);
           await sb.from('products').update({ section: newSlug }).eq('section', oldSlug);
         }
-        showToast('Área actualizada');
+        showToast('Área actualizada en Supabase');
       } else {
-        showToast('Área creada');
+        const nextOrder = catalogAreas.length + 1;
+        const { error } = await sb
+          .from('areas')
+          .insert([{
+            id: `area-${newSlug}-${Date.now().toString(36).slice(-3)}`,
+            slug: newSlug,
+            label,
+            is_active: true,
+            requires_whatsapp: false,
+            sort_order: nextOrder
+          }]);
+
+        if (error) {
+          return showToast('Error al crear área: ' + error.message);
+        }
+        showToast('Área creada en Supabase');
       }
 
       bootstrap.Modal.getInstance(document.getElementById('areaModal')).hide();
@@ -1441,37 +1462,15 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         await sb.from('categories').update({ section: targetSlug }).eq('section', oldSlug);
         await sb.from('products').update({ section: targetSlug }).eq('section', oldSlug);
       }
-      const savedCustomAreas = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]')
-        .filter(a => a.slug !== oldSlug);
-      localStorage.setItem('pronta_custom_areas_v1', JSON.stringify(savedCustomAreas));
 
-      // Si era una de las áreas base, la ocultamos en localStorage para que no reaparezca
-      const hiddenDefaults = JSON.parse(localStorage.getItem('pronta_hidden_default_areas_v1') || '[]');
-      if (DEFAULT_AREAS.some(d => d.slug === oldSlug) && !hiddenDefaults.includes(oldSlug)) {
-        hiddenDefaults.push(oldSlug);
-        localStorage.setItem('pronta_hidden_default_areas_v1', JSON.stringify(hiddenDefaults));
+      const { error } = await sb.from('areas').delete().eq('slug', oldSlug);
+      if (error) {
+        return showToast('Error al eliminar área: ' + error.message);
       }
 
-      showToast('Área eliminada');
+      showToast('Área eliminada de Supabase');
       await loadAllData();
     }
-
-    const _origBuildAreasList = buildAreasList;
-    buildAreasList = function () {
-      _origBuildAreasList();
-      const hiddenDefaults = JSON.parse(localStorage.getItem('pronta_hidden_default_areas_v1') || '[]');
-      const savedCustom = JSON.parse(localStorage.getItem('pronta_custom_areas_v1') || '[]');
-      const hasAnyItemsOrCats = products.length > 0 || categories.length > 0;
-      if (hasAnyItemsOrCats && hiddenDefaults.length) {
-        catalogAreas = catalogAreas.filter(a =>
-          !hiddenDefaults.includes(a.slug) || savedCustom.some(c => c.slug === a.slug)
-        );
-      }
-      if (!catalogAreas.length) {
-        catalogAreas = [...DEFAULT_AREAS];
-      }
-      syncAreaSelects();
-    };
 
     window.openCategoryModal = function (catId = null, presetSection = null) {
       document.getElementById('category-form').reset();
