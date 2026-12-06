@@ -283,6 +283,50 @@ function handleMercadoPagoReturn() {
   }
 }
 
+// ==================== ÁREAS: ESTADO Y HELPERS ====================
+const DEFAULT_AREAS = [
+  { id: 'area-productos', slug: 'productos', label: 'Productos', is_active: true, requires_whatsapp: false, sort_order: 1 },
+  { id: 'area-kits', slug: 'kits', label: 'Kits & Gift', is_active: true, requires_whatsapp: false, sort_order: 2 },
+  { id: 'area-servicios', slug: 'servicios', label: 'Servicios', is_active: true, requires_whatsapp: false, sort_order: 3 }
+];
+
+function normalizeAreasList(rows) {
+  if (!Array.isArray(rows) || !rows.length) {
+    return DEFAULT_AREAS.map(a => ({ ...a }));
+  }
+  return rows
+    .map((a, idx) => ({
+      id: a.id || `area-${a.slug || idx}`,
+      slug: String(a.slug || '').trim().toLowerCase(),
+      label: String(a.label || a.slug || '').trim(),
+      is_active: a.is_active !== false,
+      requires_whatsapp: Boolean(a.requires_whatsapp),
+      sort_order: Number.isFinite(Number(a.sort_order)) ? Number(a.sort_order) : idx + 1
+    }))
+    .filter(a => a.slug.length > 0)
+    .sort((a, b) => a.sort_order - b.sort_order);
+}
+
+let allAreas = normalizeAreasList(null);
+let activeAreas = allAreas.filter(a => a.is_active);
+
+function setAreasState(rows) {
+  allAreas = normalizeAreasList(rows);
+  activeAreas = allAreas.filter(a => a.is_active);
+}
+
+function getAreaConfig(areaSlug) {
+  const normalizedSlug = String(areaSlug || 'productos').trim().toLowerCase();
+  return allAreas.find(a => a.slug === normalizedSlug) || null;
+}
+
+function isAreaActive(areaSlug) {
+  const normalizedSlug = String(areaSlug || '').trim().toLowerCase();
+  if (!normalizedSlug) return true;
+  const area = getAreaConfig(normalizedSlug);
+  if (!area) return true;
+  return area.is_active !== false;
+}
 // Cargar datos reales desde Supabase
 async function loadStoreData() {
   try {
