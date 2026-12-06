@@ -1245,7 +1245,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
 
       tbody.innerHTML = shippingMethods.map(s => {
         const safeId = escapeHTML(s.id);
-        const freeFrom = Number(s.free_shipping_threshold || s.threshold || 0);
+        const freeFrom = Number(s.free_threshold || s.threshold || 0);
         return `
           <tr>
             <td class="fw-semibold small">${escapeHTML(s.name || '-')}</td>
@@ -1273,7 +1273,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         document.getElementById('ship-id').value = ship.id;
         document.getElementById('ship-name').value = ship.name || '';
         document.getElementById('ship-price').value = ship.price ?? ship.cost ?? 0;
-        document.getElementById('ship-threshold').value = ship.free_shipping_threshold ?? ship.threshold ?? 0;
+        document.getElementById('ship-threshold').value = ship.free_threshold ?? ship.threshold ?? 0;
       } else {
         document.getElementById('shippingModalTitle').textContent = 'Nueva Opción de Envío';
         document.getElementById('ship-id').value = '';
@@ -1290,7 +1290,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
       const payload = {
         name: document.getElementById('ship-name').value.trim(),
         price: Number(document.getElementById('ship-price').value || 0),
-        free_shipping_threshold: Number(document.getElementById('ship-threshold').value || 0)
+        free_threshold: Number(document.getElementById('ship-threshold').value || 0)
       };
 
       const res = shipId
