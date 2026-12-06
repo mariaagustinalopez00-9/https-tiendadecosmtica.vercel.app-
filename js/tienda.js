@@ -622,7 +622,19 @@ window.openProductDetail = function (prodId) {
     </div>
   `;
 
-  new bootstrap.Modal(document.getElementById('productDetailModal')).show();
+ const modalEl = document.getElementById('productDetailModal');
+  const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+  const closeBtn = modalEl?.querySelector('.btn-close');
+  if (closeBtn && !closeBtn.dataset.boundClose) {
+    closeBtn.dataset.boundClose = 'true';
+    closeBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      modalInstance.hide();
+    });
+  }
+
+  modalInstance.show();
 };
 
 // ============================================================
