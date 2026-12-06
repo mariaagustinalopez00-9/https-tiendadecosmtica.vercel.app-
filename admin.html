@@ -455,7 +455,7 @@ body {
                 <textarea id="prod-description" class="form-control" rows="3" placeholder="Beneficios, activos principales, modo de uso o detalle del servicio..."></textarea>
               </div>
 
-              <div class="col-12">
+<div class="col-12">
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" id="prod-is-new">
                   <label class="form-check-label small fw-bold" for="prod-is-new">
@@ -463,16 +463,17 @@ body {
                   </label>
                 </div>
               </div>
+
+              <div class="col-12 border-top pt-3 mt-2">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label small fw-bold mb-0">Descuentos por cantidad (este producto)</label>
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" id="btn-add-qty-tier">+ Agregar tramo</button>
+                </div>
+                <div id="prod-qty-tiers-list" class="d-flex flex-column gap-2"></div>
+                <div class="form-text" style="font-size:0.75rem;">Ej: Desde 3 unidades → 10% OFF; desde 5 unidades → 15% OFF. Si se lleva 1 o 2, va a precio normal.</div>
+              </div>
             </div>
           </div>
-          <div class="col-12 border-top pt-3 mt-2">
-  <div class="d-flex justify-content-between align-items-center mb-2">
-    <label class="form-label small fw-bold mb-0">Descuentos por cantidad (este producto)</label>
-    <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" id="btn-add-qty-tier">+ Agregar tramo</button>
-  </div>
-  <div id="prod-qty-tiers-list" class="d-flex flex-column gap-2"></div>
-  <div class="form-text" style="font-size:0.75rem;">Ej: Desde 3 unidades → 10% OFF; desde 5 unidades → 15% OFF. Si se lleva 1 o 2, va a precio normal.</div>
-</div>
           <div class="modal-footer border-top">
             <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" id="btn-save-product" class="btn btn-pronta rounded-3 px-4">Guardar Cambios</button>
