@@ -643,11 +643,13 @@ window.openProductDetail = function (prodId) {
 function getProductQtyRules(prod) {
   if (!prod) return [];
   const rawList =
-    Array.isArray(prod.quantity_discounts) && prod.quantity_discounts.length
-      ? prod.quantity_discounts
-      : Array.isArray(prod.volumeRules) && prod.volumeRules.length
-        ? prod.volumeRules
-        : [];
+    Array.isArray(prod.qty_tiers) && prod.qty_tiers.length
+      ? prod.qty_tiers
+      : Array.isArray(prod.quantity_discounts) && prod.quantity_discounts.length
+        ? prod.quantity_discounts
+        : Array.isArray(prod.volumeRules) && prod.volumeRules.length
+          ? prod.volumeRules
+          : [];
 
   return rawList
     .map(r => ({
