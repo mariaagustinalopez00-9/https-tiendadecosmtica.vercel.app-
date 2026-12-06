@@ -124,7 +124,7 @@ function getCategoryName(catId) {
 
 // Detectar a qué sección principal pertenece un ítem (productos | kits | servicios)
 function detectProductSection(prod) {
-  if (prod.section === 'servicios') return 'servicios';
+  if (prod.section) return prod.section;
   if (prod.section === 'kits') return 'kits';
 
   const raw = [
