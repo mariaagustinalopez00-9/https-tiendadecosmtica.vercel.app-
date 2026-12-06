@@ -799,11 +799,12 @@ body {
 
     // ==================== CARGA DE DATOS ====================
     window.loadAllData = async function () {
-      const [ordRes, prodRes, catRes, shipRes] = await Promise.all([
+      const [ordRes, prodRes, catRes, shipRes, areaRes] = await Promise.all([
         sb.from('orders').select('*').order('created_at', { ascending: false }),
         sb.from('products').select('*').order('created_at', { ascending: false }),
         sb.from('categories').select('*'),
-        sb.from('shipping_methods').select('*')
+        sb.from('shipping_methods').select('*'),
+        sb.from('areas').select('*').order('sort_order', { ascending: true })
       ]);
 
       orders = ordRes.data || [];
@@ -811,11 +812,26 @@ body {
       categories = catRes.data || [];
       shippingMethods = shipRes.data || [];
 
+      if (!areaRes.error && Array.isArray(areaRes.data) && areaRes.data.length) {
+        catalogAreas = areaRes.data.map(a => ({
+          id: a.id,
+          slug: a.slug,
+          label: a.label,
+          is_active: a.is_active !== false,
+          requires_whatsapp: Boolean(a.requires_whatsapp),
+          sort_order: Number(a.sort_order || 0)
+        }));
+      } else {
+        catalogAreas = [...DEFAULT_AREAS];
+      }
+
+      syncAreaSelects();
       renderKPIs();
       renderOrders();
       renderProducts();
       renderShipping();
       populateCategorySelect();
+      renderAreasAndCategoriesManager();
     };
 
     function renderKPIs() {
