@@ -1286,16 +1286,16 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
 
     document.getElementById('shipping-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const shipId = document.getElementById('ship-id').value;
-      const payload = {
-        name: document.getElementById('ship-name').value.trim(),
-        price: Number(document.getElementById('ship-price').value || 0),
-        free_threshold: Number(document.getElementById('ship-threshold').value || 0)
-      };
+  const shipId = document.getElementById('ship-id').value.trim();
+  const payload = {
+    name: document.getElementById('ship-name').value.trim(),
+    price: Number(document.getElementById('ship-price').value || 0),
+    free_threshold: Number(document.getElementById('ship-threshold').value || 0)
+  };
 
-      const res = shipId
-        ? await sb.from('shipping_methods').update(payload).eq('id', shipId)
-        : await sb.from('shipping_methods').insert([payload]);
+  const res = shipId
+    ? await sb.from('shipping_methods').update(payload).eq('id', shipId)
+    : await sb.from('shipping_methods').insert([{ id: 'ship-' + Date.now(), ...payload }]);
 
       if (res.error) {
         showToast('Error al guardar envío: ' + res.error.message);
