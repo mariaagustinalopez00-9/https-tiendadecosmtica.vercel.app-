@@ -362,18 +362,36 @@ async function loadStoreData() {
 // ============================================================
 // RENDERIZADO: CATEGORÍAS (COSMÉTICA), CATÁLOGO Y NEWLY ARRIVED
 // ============================================================
+let categorySwiperInstance = null;
+
+function getCategoryAreaSlug(cat) {
+  if (!cat) return 'productos';
+  const rawArea = String(cat.section || cat.area || cat.area_slug || '').trim().toLowerCase();
+  if (rawArea) return rawArea;
+
+  const label = getCategoryLabel(cat).toLowerCase();
+  if (label.includes('limpieza') || label.includes('taller') || label.includes('crea tu')) return 'servicios';
+  if (label.includes('neceser') || label.includes('kit') || label.includes('biopack') || label.includes('gift')) return 'kits';
+  return 'productos';
+}
+
 function renderCategories() {
   const container = document.getElementById('categories-container');
   if (!container) return;
 
-  if (!allCategories.length) {
+  const visibleCategories = (allCategories || []).filter(cat => {
+    const areaSlug = getCategoryAreaSlug(cat);
+    return isAreaActive(areaSlug);
+  });
+
+  if (!visibleCategories.length) {
     container.innerHTML = `
       <div class="swiper-slide"><div class="category-item" onclick="selectCatalogTab('productos')"><h3 class="fs-6 mb-0">Productos</h3></div></div>
       <div class="swiper-slide"><div class="category-item" onclick="selectCatalogTab('kits')"><h3 class="fs-6 mb-0">Kits & Gift</h3></div></div>
       <div class="swiper-slide"><div class="category-item" onclick="selectCatalogTab('servicios')"><h3 class="fs-6 mb-0">Servicios</h3></div></div>
     `;
   } else {
-    container.innerHTML = allCategories.map(cat => {
+    container.innerHTML = visibleCategories.map(cat => {
       const label = escapeHTML(getCategoryLabel(cat));
       const isActive = String(activeCategoryId) === String(cat.id);
       return `
@@ -386,7 +404,11 @@ function renderCategories() {
     }).join('');
   }
 
-  new Swiper('.category-carousel', {
+  if (categorySwiperInstance && typeof categorySwiperInstance.destroy === 'function') {
+    categorySwiperInstance.destroy(true, true);
+  }
+
+  categorySwiperInstance = new Swiper('.category-carousel', {
     slidesPerView: 2,
     spaceBetween: 16,
     navigation: {
@@ -400,7 +422,6 @@ function renderCategories() {
     }
   });
 }
-
 function buildProductCard(prod, isSlide = false) {
   const section = detectProductSection(prod);
   const imgUrl = escapeHTML(prod.image || prod.image_url || 'https://placehold.co/400x400/FAF8F6/333333?text=PRONTA');
