@@ -252,7 +252,7 @@
 .banner-ad.block-2 {
   background:
     linear-gradient(135deg, rgba(238, 242, 236, 0.88) 0%, rgba(213, 223, 208, 0.72) 100%),
-    url('PRODU/KIT-M-4Pconnec.jpg') center / cover no-repeat !important;
+    url('PRODU/Gemini_Generated_Image_nvnvlrnvnvlrnvnv.jpg') center / cover no-repeat !important;
   border: 1px solid rgba(163, 177, 155, 0.45);
 }
 
@@ -299,6 +299,29 @@
 .form-check-input:checked {
   background-color: var(--pronta-sage-dark);
   border-color: var(--pronta-sage-dark);
+}
+      /* Desplegables del menú superior */
+.pronta-nav-dropdown .dropdown-menu {
+  background-color: #FFFFFF;
+  border: 1px solid #EBE6E2 !important;
+  min-width: 220px;
+}
+.pronta-nav-dropdown .dropdown-item {
+  font-size: 0.9rem;
+  color: var(--pronta-charcoal, #333333);
+  padding: 8px 14px;
+  transition: background-color 0.15s ease;
+}
+.pronta-nav-dropdown .dropdown-item:hover,
+.pronta-nav-dropdown .dropdown-item:active {
+  background-color: var(--pronta-rose-soft, #F6ECEC);
+  color: var(--pronta-charcoal, #333333);
+}
+@media (min-width: 992px) {
+  .pronta-nav-dropdown:hover > .dropdown-menu {
+    display: block;
+    margin-top: 0;
+  }
 }
     </style>
   </head>
@@ -478,15 +501,38 @@
                   <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
                 </div>
                 <div class="offcanvas-body justify-content-center">
-                  <ul class="navbar-nav menu-list list-unstyled d-flex gap-md-4 mb-0">
-                    <li class="nav-item"><a href="#catalogo" class="nav-link fw-semibold" onclick="selectCatalogTab('all')">Tienda</a></li>
-                    <li class="nav-item"><a href="#catalogo" class="nav-link fw-semibold" onclick="selectCatalogTab('productos')">Productos</a></li>
-                    <li class="nav-item"><a href="#catalogo" class="nav-link fw-semibold" onclick="selectCatalogTab('kits')">Kits & Gift</a></li>
-                    <li class="nav-item"><a href="#catalogo" class="nav-link fw-semibold" onclick="selectCatalogTab('servicios')">Servicios</a></li>
-                   <li class="nav-item d-none"><a href="#newly-arrived" class="nav-link fw-semibold">Nuevos Lanzamientos</a></li>
-                   <li class="nav-item d-none"><a href="#latest-blog" class="nav-link fw-semibold">Blog</a></li>
-                    <li class="nav-item"><a href="#contacto" class="nav-link fw-semibold">Contacto</a></li>
-                  </ul>
+               <ul class="navbar-nav menu-list list-unstyled d-flex gap-md-4 mb-0">
+              <li class="nav-item dropdown pronta-nav-dropdown">
+                <a href="#catalogo" class="nav-link dropdown-toggle fw-semibold" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Productos
+                </a>
+                <ul class="dropdown-menu border-0 shadow-sm rounded-4 p-2" id="nav-dropdown-productos">
+                  <li><a class="dropdown-item rounded-3" href="#catalogo" onclick="navigateFromNav('productos', 'all')">Ver todos los Productos</a></li>
+                </ul>
+              </li>
+
+              <li class="nav-item dropdown pronta-nav-dropdown">
+                <a href="#catalogo" class="nav-link dropdown-toggle fw-semibold" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Kits &amp; Gift
+                </a>
+                <ul class="dropdown-menu border-0 shadow-sm rounded-4 p-2" id="nav-dropdown-kits">
+                  <li><a class="dropdown-item rounded-3" href="#catalogo" onclick="navigateFromNav('kits', 'all')">Ver todos los Kits &amp; Gift</a></li>
+                </ul>
+              </li>
+
+              <li class="nav-item dropdown pronta-nav-dropdown">
+                <a href="#catalogo" class="nav-link dropdown-toggle fw-semibold" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Servicios
+                </a>
+                <ul class="dropdown-menu border-0 shadow-sm rounded-4 p-2" id="nav-dropdown-servicios">
+                  <li><a class="dropdown-item rounded-3" href="#catalogo" onclick="navigateFromNav('servicios', 'all')">Ver todos los Servicios</a></li>
+                </ul>
+              </li>
+
+              <li class="nav-item">
+                <a href="#contacto" class="nav-link fw-semibold" onclick="closeMobileNav()">Contacto</a>
+              </li>
+            </ul>
                 </div>
               </div>
             </nav>
