@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REconoSERme — PRONTA Belleza &amp; Cosmética</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pronta-bg: #FAF8F6;
+      --pronta-charcoal: #333333;
+      --pronta-muted: #666666;
+      --pronta-border: #EBE6E2;
+
+      /* Paleta pastel de los 4 biotipos */
+      --skin-grasa-bg: #E5EFE0;
+      --skin-grasa-border: #8FA982;
+      --skin-grasa-text: #354A2C;
+
+      --skin-seca-bg: #E1F0F3;
+      --skin-seca-border: #76ABB6;
+      --skin-seca-text: #274D56;
+
+      --skin-sensible-bg: #FBF3D5;
+      --skin-sensible-border: #DFC372;
+      --skin-sensible-text: #634E16;
+
+      --skin-madura-bg: #F7E1E1;
+      --skin-madura-border: #D99595;
+      --skin-madura-text: #6E2F2F;
+    }
+
+    body {
+      background-color: var(--pronta-bg);
+      color: var(--pronta-charcoal);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-serif {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .top-bar {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--pronta-border);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      letter-spacing: 0.06em;
+      color: var(--pronta-charcoal);
+    }
+
+    .hero-title .accent-ser {
+      font-style: italic;
+      color: #B57D7D;
+    }
+
+    .skin-column {
+      position: relative;
+      border-radius: 24px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      cursor: pointer;
+      height: 100%;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px;
+      text-align: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s ease,
+                  border-color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .skin-column:hover {
+      transform: translateY(-10px) scale(1.015);
+      box-shadow: 0 18px 36px rgba(51, 51, 51, 0.10);
+    }
+
+    .skin-column:active {
+      transform: translateY(-4px) scale(0.99);
+    }
+
+    .skin-column-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 16px 0;
+      background-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .skin-column-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .skin-column:hover .skin-column-img-wrap img {
+      transform: scale(1.06);
+    }
+
+    .skin-column-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 0;
+    }
+
+    .skin-column-cta {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .skin-column:hover .skin-column-cta {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    .col-grasa {
+      background-color: var(--skin-grasa-bg);
+      border-color: var(--skin-grasa-border);
+      color: var(--skin-grasa-text);
+    }
+
+    .col-seca {
+      background-color: var(--skin-seca-bg);
+      border-color: var(--skin-seca-border);
+      color: var(--skin-seca-text);
+    }
+
+    .col-sensible {
+      background-color: var(--skin-sensible-bg);
+      border-color: var(--skin-sensible-border);
+      color: var(--skin-sensible-text);
+    }
+
+    .col-madura {
+      background-color: var(--skin-madura-bg);
+      border-color: var(--skin-madura-border);
+      color: var(--skin-madura-text);
+    }
+
+    .closing-phrase {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+      letter-spacing: 0.08em;
+      color: var(--pronta-muted);
+    }
+
+    .skin-modal-header {
+      border-bottom: 1px solid var(--pronta-border);
+      padding: 20px 24px;
+    }
+
+    .btn-pronta-dark {
+      background-color: var(--pronta-charcoal);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 22px;
+      font-weight: 600;
+      border: 1px solid var(--pronta-charcoal);
+      transition: all 0.2s ease;
+    }
+
+    .btn-pronta-dark:hover {
+      background-color: #B57D7D;
+      border-color: #B57D7D;
+      color: #fff;
+    }
+
+    @media (max-width: 767px) {
+      .skin-column {
+        min-height: 290px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header simple para volver a la tienda -->
+  <header class="top-bar py-3 sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="index.html" class="text-decoration-none text-dark small fw-bold d-inline-flex align-items-center gap-1">
+        ← Volver a la tienda
+      </a>
+      <span class="brand-serif fw-bold fs-5" style="letter-spacing: 0.2em;">PRONTA</span>
+      <a href="index.html#catalogo" class="text-decoration-none text-muted small fw-semibold d-none d-sm-inline">
+        Ir al catálogo
+      </a>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="container py-5 flex-grow-1 d-flex flex-column justify-content-center">
+
+    <!-- Título -->
+    <div class="text-center mb-5">
+      <div class="text-uppercase small fw-bold mb-2" style="color: #A3B19B; letter-spacing: 0.2em;">
+        Guía de Biotipos Cutáneos
+      </div>
+      <h1 class="hero-title mb-0">
+        REcono<span class="accent-ser">SER</span>me
+      </h1>
+    </div>
+
+    <!-- 4 Columnas Interactivas -->
+    <div class="row g-4 justify-content-center">
+
+      <!-- 1. PIEL GRASA / SEBORREICA -->
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="skin-column col-grasa" role="button" tabindex="0" onclick="openSkinDetail('grasa')" onkeydown="if(event.key==='Enter') openSkinDetail('grasa')">
+          <h2 class="skin-column-title">Piel Grasa / Seborreica</h2>
+          <div class="skin-column-img-wrap">
+            <!-- Reemplazá src por tu imagen representativa -->
+            <img src="https://placehold.co/600x450/E5EFE0/354A2C?text=Piel+Grasa" alt="Piel Grasa / Seborreica">
+          </div>
+          <div class="skin-column-cta">Explorar →</div>
+        </div>
+      </div>
+
+      <!-- 2. PIEL SECA / DESCAMADA -->
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="skin-column col-seca" role="button" tabindex="0" onclick="openSkinDetail('seca')" onkeydown="if(event.key==='Enter') openSkinDetail('seca')">
+          <h2 class="skin-column-title">Piel Seca / Descamada</h2>
+          <div class="skin-column-img-wrap">
+            <!-- Reemplazá src por tu imagen representativa -->
+            <img src="https://placehold.co/600x450/E1F0F3/274D56?text=Piel+Seca" alt="Piel Seca / Descamada">
+          </div>
+          <div class="skin-column-cta">Explorar →</div>
+        </div>
+      </div>
+
+      <!-- 3. PIEL SENSIBLE / REACTIVA -->
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="skin-column col-sensible" role="button" tabindex="0" onclick="openSkinDetail('sensible')" onkeydown="if(event.key==='Enter') openSkinDetail('sensible')">
+          <h2 class="skin-column-title">Piel Sensible / Reactiva</h2>
+          <div class="skin-column-img-wrap">
+            <!-- Reemplazá src por tu imagen representativa -->
+            <img src="https://placehold.co/600x450/FBF3D5/634E16?text=Sensible+y+Reactiva" alt="Piel Sensible / Reactiva">
+          </div>
+          <div class="skin-column-cta">Explorar →</div>
+        </div>
+      </div>
+
+      <!-- 4. PIEL MADURA / DESHIDRATADA -->
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="skin-column col-madura" role="button" tabindex="0" onclick="openSkinDetail('madura')" onkeydown="if(event.key==='Enter') openSkinDetail('madura')">
+          <h2 class="skin-column-title">Piel Madura / Deshidratada</h2>
+          <div class="skin-column-img-wrap">
+            <!-- Reemplazá src por tu imagen representativa -->
+            <img src="https://placehold.co/600x450/F7E1E1/6E2F2F?text=Madura+y+Deshidratada" alt="Piel Madura / Deshidratada">
+          </div>
+          <div class="skin-column-cta">Explorar →</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Frase inferior -->
+    <div class="text-center mt-5 pt-2">
+      <p class="closing-phrase mb-0">Cuando la piel habla...</p>
+    </div>
+
+  </main>
+
+  <!-- MODAL DINÁMICO DE DETALLE (se abre al ingresar a una columna) -->
+  <div class="modal fade" id="skinDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content rounded-4 border-0 overflow-hidden" style="background-color: #FAF8F6;">
+        <div class="modal-header skin-modal-header" id="skin-modal-header">
+          <div>
+            <span class="text-uppercase small fw-bold" style="letter-spacing: 0.14em; opacity: 0.8;">REconoSERme · PRONTA</span>
+            <h3 class="modal-title brand-serif mb-0 mt-1" id="skin-modal-title"></h3>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body p-4" id="skin-modal-body"></div>
+
+        <div class="modal-footer bg-white border-top px-4 py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">
+            ← Elegir otro biotipo
+          </button>
+          <a href="index.html#catalogo" class="btn btn-pronta-dark btn-sm">
+            Ver productos en la tienda →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const SKIN_DATA = {
+      grasa: {
+        title: 'Piel Grasa / Seborreica',
+        headerBg: '#E5EFE0',
+        headerColor: '#354A2C',
+        intro: 'Presenta brillo visible (especialmente en zona T o en todo el rostro), poros dilatados y mayor tendencia a puntos negros o brotes. El objetivo es equilibrar la producción de sebo sin agredir ni resecar la barrera cutánea.',
+        activos: [
+          'Niacinamida (seborreguladora y afina el aspecto de los poros)',
+          'Ácido Salicílico suave (ayuda a desobstruir poros)',
+          'Ácido Hialurónico liviano (hidrata sin aportar oleosidad)',
+          'Extractos equilibrantes (té verde, hamamelis)'
+        ],
+        tips: [
+          'Evitá jabones alcalinos o astringentes fuertes: generan efecto rebote y más grasa.',
+          'Preferí texturas en gel, brumas o emulsiones livianas de toque seco.',
+          'Aunque sea grasa, la piel también necesita hidratación diaria.'
+        ],
+        productos: 'Limpiador facial suave (syndet) · Tónico / Bruma equilibrante · Sérum de Niacinamida · Gel o emulsión hidratante liviana.'
+      },
+      seca: {
+        title: 'Piel Seca / Descamada',
+        headerBg: '#E1F0F3',
+        headerColor: '#274D56',
+        intro: 'Suele sentirse tirante tras la limpieza, con aspecto opaco o leve descamación ante el frío y el viento. Necesita retener agua y reponer lípidos para recuperar elasticidad y confort.',
+        activos: [
+          'Ácido Hialurónico y D-Pantenol (humectación profunda)',
+          'Aceites vegetales nutritivos (jojoba, almendras, escualano)',
+          'Extracto de Aloe Vera y Miel',
+          'Vitamina E antioxidante'
+        ],
+        tips: [
+          'Aplicá el sérum hidratante con el rostro apenas húmedo después de la bruma.',
+          'Sellá siempre con una crema nutritiva para evitar la pérdida de agua.',
+          'Evitá lavar la cara con agua muy caliente.'
+        ],
+        productos: 'Higiene facial suave · Bruma hidratante · Sérum de Ácido Hialurónico · Crema facial nutritiva.'
+      },
+      sensible: {
+        title: 'Piel Sensible / Reactiva',
+        headerBg: '#FBF3D5',
+        headerColor: '#634E16',
+        intro: 'Reacciona y se enrojece con facilidad frente a cambios de temperatura, estrés o cosméticos intensos, y puede presentar ardor o tirantez. La prioridad es calmar, desinflamar y fortalecer la barrera cutánea.',
+        activos: [
+          'Centella Asiática y Ginkgo Biloba (descongestivos)',
+          'D-Pantenol y Aloe Vera (calmantes y reparadores)',
+          'Niacinamida en concentraciones suaves',
+          'Fórmulas sin fragancias irritantes ni alcohol'
+        ],
+        tips: [
+          'Menos es más: mantené una rutina corta y constante.',
+          'Usá agua tibia (nunca caliente) y evitá exfoliantes físicos con gránulos.',
+          'Introducí un producto nuevo por vez para observar cómo responde tu piel.'
+        ],
+        productos: 'Limpiador syndet ultra suave · Bruma descongestiva · Sérum o Gel calmante reparador.'
+      },
+      madura: {
+        title: 'Piel Madura / Deshidratada',
+        headerBg: '#F7E1E1',
+        headerColor: '#6E2F2F',
+        intro: 'Muestra líneas de expresión más marcadas por falta de agua, pérdida gradual de firmeza o tono apagado. Busca hidratación sostenida, renovación celular suave y protección antioxidante.',
+        activos: [
+          'Bakuchiol o Retinoides suaves (renovación nocturna)',
+          'Vitamina C estable (luminosidad y sostén de colágeno)',
+          'Ácido Hialurónico + Ácido Láctico suave',
+          'Centella Asiática y activos reparadores'
+        ],
+        tips: [
+          'Usá antioxidantes por la mañana y renovadores suaves por la noche.',
+          'Extendé siempre tus productos hacia cuello y escote.',
+          'Sostené la hidratación con brumas y emulsiones reparadoras.'
+        ],
+        productos: 'Bruma hidratante · Sérum Vitamina C (día) · Sérum Bakuchiol o Retinyl (noche) · Crema nutritiva / reparadora.'
+      }
+    };
+
+    function openSkinDetail(key) {
+      const data = SKIN_DATA[key];
+      if (!data) return;
+
+      const headerEl = document.getElementById('skin-modal-header');
+      headerEl.style.backgroundColor = data.headerBg;
+      headerEl.style.color = data.headerColor;
+
+      document.getElementById('skin-modal-title').textContent = data.title;
+
+      document.getElementById('skin-modal-body').innerHTML = `
+        <p class="mb-4" style="color:#444;">${data.intro}</p>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="bg-white rounded-4 p-3 h-100 border" style="border-color:#EBE6E2 !important;">
+              <h6 class="fw-bold mb-2">✨ Activos recomendados</h6>
+              <ul class="small mb-0 ps-3 d-flex flex-column gap-1">
+                ${data.activos.map(item => `<li>${item}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="bg-white rounded-4 p-3 h-100 border" style="border-color:#EBE6E2 !important;">
+              <h6 class="fw-bold mb-2">🌿 Tips clave</h6>
+              <ul class="small mb-0 ps-3 d-flex flex-column gap-1">
+                ${data.tips.map(item => `<li>${item}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="rounded-4 p-3 border" style="background-color:${data.headerBg}; border-color:transparent;">
+              <h6 class="fw-bold mb-1" style="color:${data.headerColor};">🧴 Productos PRONTA sugeridos</h6>
+              <p class="small mb-0" style="color:${data.headerColor};">${data.productos}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      new bootstrap.Modal(document.getElementById('skinDetailModal')).show();
+    }
+  </script>
+</body>
+</html>
