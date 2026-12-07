@@ -582,6 +582,9 @@ function renderCatalog() {
 }
 
 function renderNewlyArrived() {
+  return;
+  const container = document.getElementById('newly-arrived-container');
+  if (!container) return;
   const container = document.getElementById('newly-arrived-container');
   if (!container) return;
 
