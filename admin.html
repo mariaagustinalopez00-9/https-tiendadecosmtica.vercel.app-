@@ -1341,13 +1341,14 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
       if (!area) return;
       const nextActive = !(area.is_active !== false);
 
-      const { error } = await sb
+      const { data, error } = await sb
         .from('areas')
         .update({ is_active: nextActive })
-        .eq('slug', areaSlug);
+        .eq('slug', areaSlug)
+        .select();
 
-      if (error) {
-        return showToast('Error al cambiar estado del área: ' + error.message);
+      if (error || !data || !data.length) {
+        return showToast('No se pudo actualizar el área: ' + (error?.message || 'revisá la tabla areas y sus permisos en Supabase'));
       }
 
       showToast(nextActive ? `Área "${area.label}" habilitada` : `Área "${area.label}" pausada`);
@@ -1389,14 +1390,15 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
 
       if (!label || !newSlug) return;
 
-      if (mode === 'edit' && oldSlug) {
-        const { error } = await sb
+if (mode === 'edit' && oldSlug) {
+        const { data, error } = await sb
           .from('areas')
           .update({ label, slug: newSlug })
-          .eq('slug', oldSlug);
+          .eq('slug', oldSlug)
+          .select();
 
-        if (error) {
-          return showToast('Error al editar área: ' + error.message);
+        if (error || !data || !data.length) {
+          return showToast('No se pudo editar el área: ' + (error?.message || 'no se encontró la fila en Supabase'));
         }
 
         if (oldSlug !== newSlug) {
@@ -1406,7 +1408,7 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         showToast('Área actualizada en Supabase');
       } else {
         const nextOrder = catalogAreas.length + 1;
-        const { error } = await sb
+        const { data, error } = await sb
           .from('areas')
           .insert([{
             id: `area-${newSlug}-${Date.now().toString(36).slice(-3)}`,
@@ -1415,10 +1417,11 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
             is_active: true,
             requires_whatsapp: false,
             sort_order: nextOrder
-          }]);
+          }])
+          .select();
 
-        if (error) {
-          return showToast('Error al crear área: ' + error.message);
+        if (error || !data || !data.length) {
+          return showToast('No se pudo crear el área: ' + (error?.message || 'revisá permisos en Supabase'));
         }
         showToast('Área creada en Supabase');
       }
@@ -1598,7 +1601,6 @@ document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
         await finalizeDeleteCategory(action.id, targetVal);
       }
     });
-
     const _origLoadAllData = window.loadAllData;
     window.loadAllData = async function () {
       await _origLoadAllData();
