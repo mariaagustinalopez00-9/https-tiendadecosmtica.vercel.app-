@@ -1048,6 +1048,136 @@
         </div>
       </div>
     </div>
+    <!-- Banner Flotante de Cookies -->
+<div id="cookie-consent-banner" class="cookie-banner-pronta d-none" role="region" aria-label="Aviso de cookies y privacidad">
+  <div class="d-flex flex-column gap-2">
+    <div class="d-flex align-items-center justify-content-between">
+      <span class="small fw-bold text-uppercase" style="letter-spacing: 0.08em; color: var(--pronta-rose-dark);">
+        Privacidad & Cookies
+      </span>
+      <button type="button" class="btn-close btn-sm" aria-label="Cerrar aviso" onclick="acceptEssentialCookiesOnly()"></button>
+    </div>
+    <p class="small text-muted mb-1">
+      Usamos almacenamiento local y cookies esenciales para mantener tu carrito, tu sesión activa y ofrecerte una compra segura en PRONTA. Podés aceptar las preferencias opcionales o revisar nuestras políticas.
+    </p>
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-1">
+      <button type="button" class="btn btn-sm btn-outline-pronta rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#privacyCookiesModal">
+        Configurar / Ver políticas
+      </button>
+      <button type="button" class="btn btn-sm btn-pronta rounded-pill px-3" onclick="acceptAllCookies()">
+        Aceptar todo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Privacidad, Cookies y Seguridad -->
+<div class="modal fade" id="privacyCookiesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header border-bottom">
+        <div>
+          <span class="text-pronta-sage text-uppercase small fw-bold d-block">Transparencia & Cuidado</span>
+          <h5 class="modal-title brand-serif mb-0">Privacidad, Cookies y Seguridad — PRONTA</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body p-4">
+
+        <ul class="nav nav-tabs mb-4" id="privacy-tabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" id="tab-cookies-btn" data-bs-toggle="tab" data-bs-target="#tab-cookies-pane" type="button">
+              Cookies y Preferencias
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="tab-privacy-btn" data-bs-toggle="tab" data-bs-target="#tab-privacy-pane" type="button">
+              Privacidad y Seguridad
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Pestaña 1: Cookies -->
+          <div class="tab-pane fade show active" id="tab-cookies-pane">
+            <p class="small text-muted mb-3">
+              En <strong>PRONTA Belleza & Cosmética</strong> utilizamos cookies y almacenamiento del navegador (<em>localStorage</em>) únicamente para que la tienda funcione correctamente y recordar tus preferencias de navegación.
+            </p>
+
+            <div class="d-flex flex-column gap-3 mb-4">
+              <div class="cookie-pref-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="small">1. Técnicas y Esenciales (Siempre activas)</strong>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" checked disabled>
+                  </div>
+                </div>
+                <p class="small text-muted mb-0">
+                  Permiten conservar los productos de tu carrito, mantener tu sesión iniciada en <em>Mi Cuenta PRONTA</em> y procesar tus pedidos de forma estable.
+                </p>
+              </div>
+
+              <div class="cookie-pref-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-check-label small fw-bold" for="cookie-pref-functional">
+                    2. Funcionales y de Preferencias
+                  </label>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" id="cookie-pref-functional" checked>
+                  </div>
+                </div>
+                <p class="small text-muted mb-0">
+                  Guardan tus preferencias de visualización y ayudan a recordar tus datos de contacto/envío para agilizar próximas compras.
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="acceptEssentialCookiesOnly()">
+                Solo esenciales
+              </button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-pronta rounded-pill px-3" onclick="saveCookiePreferences()">
+                  Guardar selección
+                </button>
+                <button type="button" class="btn btn-sm btn-pronta rounded-pill px-3" onclick="acceptAllCookies()">
+                  Aceptar todo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestaña 2: Privacidad y Seguridad -->
+          <div class="tab-pane fade" id="tab-privacy-pane">
+            <div class="d-flex flex-column gap-3 small text-muted">
+              <div class="cookie-pref-card">
+                <h6 class="fw-bold text-dark mb-1">¿Qué datos recolectamos y para qué?</h6>
+                <p class="mb-0">
+                  Solo solicitamos los datos necesarios para gestionar tus pedidos, envíos, retiros o turnos de gabinete: <strong>nombre y apellido, correo electrónico, teléfono/WhatsApp y dirección de entrega</strong>. No vendemos ni cedemos tus datos personales a terceros con fines comerciales.
+                </p>
+              </div>
+
+              <div class="cookie-pref-card">
+                <h6 class="fw-bold text-dark mb-1">Protección de datos y pagos seguros</h6>
+                <p class="mb-0">
+                  Nuestro sitio opera bajo conexión cifrada <strong>HTTPS</strong>. La gestión de cuentas y pedidos se resguarda mediante autenticación y controles de acceso en nuestra base de datos. Los pagos con tarjeta o dinero en cuenta se procesan directamente en la plataforma externa de <strong>Mercado Pago</strong>: PRONTA nunca almacena números de tarjeta ni claves bancarias.
+                </p>
+              </div>
+
+              <div class="cookie-pref-card">
+                <h6 class="fw-bold text-dark mb-1">Tus derechos sobre tus datos</h6>
+                <p class="mb-0">
+                  Podés consultar, actualizar o solicitar la eliminación de tus datos personales en cualquier momento desde la sección <strong>Mi Cuenta</strong> o escribiéndonos directamente por WhatsApp al <a href="https://wa.me/5491157948612" target="_blank" class="fw-bold text-decoration-none text-dark">+54 9 11 5794-8612</a>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
     <!-- Scripts -->
     <script src="js/jquery-1.11.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
