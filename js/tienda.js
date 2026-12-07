@@ -602,10 +602,6 @@ function renderCatalog() {
   const subBar = document.getElementById('services-subfilters');
   if (!grid) return;
 
-  if (subBar) {
-    subBar.classList.toggle('d-none', activeSection !== 'servicios');
-  }
-
   const combinedCatalog = getCatalogItemsWithServices();
 
   if (activeSection === 'servicios' && activeServiceSub === 'crea') {
