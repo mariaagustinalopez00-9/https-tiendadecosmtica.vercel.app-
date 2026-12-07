@@ -622,13 +622,30 @@ window.selectServiceSub = function (sub) {
 };
 
 window.filterByCategory = function (catId) {
-  activeCategoryId = catId;
-  activeSection = catId === 'all' ? 'all' : 'productos';
-  activeServiceSub = 'all';
+  const catObj = (typeof allCategories !== 'undefined' && Array.isArray(allCategories))
+    ? allCategories.find(c => String(c.id) === String(catId) || String(c.slug || '').toLowerCase() === String(catId).toLowerCase())
+    : null;
+
+  const catName = String(catObj?.name || catObj?.nombre || catId || '').toLowerCase();
+  const isLimpiezas = catName.includes('limpieza') || String(catId).toLowerCase().includes('limpieza');
+
+  if (isLimpiezas) {
+    activeCategoryId = 'all';
+    activeSection = 'servicios';
+    activeServicesSub = 'limpiezas';
+  } else {
+    activeCategoryId = catId;
+    activeSection = catId === 'all' ? 'all' : 'productos';
+    activeServicesSub = 'all';
+  }
 
   document.querySelectorAll('#catalog-tabs .nav-link').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.section === activeSection);
   });
+
+  if (typeof updateServicesSubfiltersUI === 'function') {
+    updateServicesSubfiltersUI();
+  }
 
   renderCategories();
   renderCatalog();
