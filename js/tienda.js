@@ -376,52 +376,151 @@ function getCategoryAreaSlug(cat) {
 }
 
 function renderCategories() {
-  const container = document.getElementById('categories-container');
-  if (!container) return;
+  renderAreaSubcategories();
+  renderNavbarDropdowns();
+}
 
-  const visibleCategories = (allCategories || []).filter(cat => {
-    const areaSlug = getCategoryAreaSlug(cat);
-    return isAreaActive(areaSlug);
+function renderAreaSubcategories() {
+  const wrapper = document.getElementById('area-subcategories-wrapper');
+  const slider = document.getElementById('area-subcategories-slider');
+  const oldServicesBar = document.getElementById('services-subfilters');
+  if (!wrapper || !slider) return;
+
+  // En "Todos" ocultamos el slider para mantener la vista limpia
+  if (!activeSection || activeSection === 'all') {
+    wrapper.classList.add('d-none');
+    slider.innerHTML = '';
+    if (oldServicesBar) oldServicesBar.classList.add('d-none');
+    return;
+  }
+
+  // Filtrar solo las categorías que pertenecen al área seleccionada
+  const areaCats = (allCategories || []).filter(cat => {
+    return !cat.is_area_meta && getCategoryAreaSlug(cat) === activeSection;
   });
 
-  if (!visibleCategories.length) {
-    container.innerHTML = `
-      <div class="swiper-slide"><div class="category-item" onclick="selectCatalogTab('productos')"><h3 class="fs-6 mb-0">Productos</h3></div></div>
-      <div class="swiper-slide"><div class="category-item" onclick="selectCatalogTab('kits')"><h3 class="fs-6 mb-0">Kits & Gift</h3></div></div>
-      <div class="swiper-slide"><div class="category-item" onclick="selectCatalogTab('servicios')"><h3 class="fs-6 mb-0">Servicios</h3></div></div>
+  if (!areaCats.length) {
+    wrapper.classList.add('d-none');
+    slider.innerHTML = '';
+    return;
+  }
+
+  // Ocultamos la barra fija vieja de servicios porque ahora sale dinámico desde Supabase
+  if (oldServicesBar) oldServicesBar.classList.add('d-none');
+
+  const isAllActive = activeCategoryId === 'all' && activeServiceSub === 'all';
+  const allBtn = `
+    <button type="button" class="subcat-pill ${isAllActive ? 'active' : ''}" onclick="selectAreaSubcategory('all')">
+      Ver todo
+    </button>
+  `;
+
+  const catButtons = areaCats.map(cat => {
+    const label = escapeHTML(getCategoryLabel(cat));
+    const lowerLabel = getCategoryLabel(cat).toLowerCase();
+
+    const isSelected =
+      String(activeCategoryId) === String(cat.id) ||
+      (activeSection === 'servicios' && activeServiceSub === 'limpiezas' && lowerLabel.includes('limpieza')) ||
+      (activeSection === 'servicios' && activeServiceSub === 'crea' && lowerLabel.includes('crea tu'));
+
+    return `
+      <button type="button" class="subcat-pill ${isSelected ? 'active' : ''}" onclick="selectAreaSubcategory('${escapeHTML(cat.id)}')">
+        ${label}
+      </button>
     `;
-  } else {
-    container.innerHTML = visibleCategories.map(cat => {
-      const label = escapeHTML(getCategoryLabel(cat));
-      const isActive = String(activeCategoryId) === String(cat.id);
-      return `
-        <div class="swiper-slide">
-          <div class="category-item ${isActive ? 'active-cat' : ''}" onclick="filterByCategory('${escapeHTML(cat.id)}')">
-            <h3 class="category-title fs-6 mb-0">${label}</h3>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
+  }).join('');
 
-  if (categorySwiperInstance && typeof categorySwiperInstance.destroy === 'function') {
-    categorySwiperInstance.destroy(true, true);
-  }
+  slider.innerHTML = allBtn + catButtons;
+  wrapper.classList.remove('d-none');
+}
 
-  categorySwiperInstance = new Swiper('.category-carousel', {
-    slidesPerView: 2,
-    spaceBetween: 16,
-    navigation: {
-      nextEl: '.category-carousel-next',
-      prevEl: '.category-carousel-prev'
-    },
-    breakpoints: {
-      576: { slidesPerView: 3 },
-      768: { slidesPerView: 4 },
-      1200: { slidesPerView: 5 }
+window.selectAreaSubcategory = function (catId) {
+  if (catId === 'all') {
+    activeCategoryId = 'all';
+    activeServiceSub = 'all';
+  } else if (activeSection === 'servicios') {
+    const catObj = (allCategories || []).find(c => String(c.id) === String(catId));
+    const lowerLabel = getCategoryLabel(catObj).toLowerCase();
+
+    if (lowerLabel.includes('limpieza')) {
+      activeCategoryId = 'all';
+      activeServiceSub = 'limpiezas';
+    } else if (lowerLabel.includes('crea tu')) {
+      activeCategoryId = 'all';
+      activeServiceSub = 'crea';
+    } else {
+      activeCategoryId = catId;
+      activeServiceSub = 'all';
     }
+  } else {
+    activeCategoryId = catId;
+    activeServiceSub = 'all';
+  }
+
+  renderAreaSubcategories();
+  renderCatalog();
+};
+
+function renderNavbarDropdowns() {
+  const sections = [
+    { slug: 'productos', label: 'Todos los Productos', elId: 'nav-dropdown-productos' },
+    { slug: 'kits', label: 'Todos los Kits & Gift', elId: 'nav-dropdown-kits' },
+    { slug: 'servicios', label: 'Todos los Servicios', elId: 'nav-dropdown-servicios' }
+  ];
+
+  sections.forEach(sec => {
+    const menuEl = document.getElementById(sec.elId);
+    if (!menuEl) return;
+
+    const parentLi = menuEl.closest('.nav-item');
+    if (parentLi) {
+      parentLi.classList.toggle('d-none', !isAreaActive(sec.slug));
+    }
+
+    const areaCats = (allCategories || []).filter(
+      cat => !cat.is_area_meta && getCategoryAreaSlug(cat) === sec.slug
+    );
+
+    const allItem = `
+      <li>
+        <a class="dropdown-item rounded-3 fw-semibold" href="#catalogo" onclick="navigateFromNav('${sec.slug}', 'all')">
+          Ver ${sec.label}
+        </a>
+      </li>
+    `;
+
+    const divider = areaCats.length ? '<li><hr class="dropdown-divider my-1"></li>' : '';
+
+    const catItems = areaCats.map(cat => `
+      <li>
+        <a class="dropdown-item rounded-3" href="#catalogo" onclick="navigateFromNav('${sec.slug}', '${escapeHTML(cat.id)}')">
+          ${escapeHTML(getCategoryLabel(cat))}
+        </a>
+      </li>
+    `).join('');
+
+    menuEl.innerHTML = allItem + divider + catItems;
   });
 }
+
+window.closeMobileNav = function () {
+  const offcanvasEl = document.getElementById('offcanvasNavbar');
+  if (offcanvasEl && typeof bootstrap !== 'undefined') {
+    const instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
+    if (instance) instance.hide();
+  }
+};
+
+window.navigateFromNav = function (section, catId = 'all') {
+  closeMobileNav();
+  selectCatalogTab(section);
+  if (catId && catId !== 'all') {
+    selectAreaSubcategory(catId);
+  }
+  document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+};
+
 function buildProductCard(prod, isSlide = false) {
   const section = detectProductSection(prod);
   const imgUrl = escapeHTML(prod.image || prod.image_url || 'https://placehold.co/400x400/FAF8F6/333333?text=PRONTA');
