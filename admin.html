@@ -283,23 +283,7 @@ body {
               </div>
             </div>
           </div>
-          <!-- GESTOR DE ÁREAS DEL CATÁLOGO Y CATEGORÍAS -->
-          <div class="card border-0 rounded-4 mb-4 p-3 p-md-4" style="background:#fff; border:1px solid #EBE6E2 !important;">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <div>
-                <h5 class="mb-0 brand-serif">Áreas del Catálogo y Categorías</h5>
-                <div class="small text-muted">Cada categoría pertenece a un área específica. Si un área o categoría tiene ítems, te pedirá reasignarlos antes de borrar.</div>
-              </div>
-              <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm btn-outline-pronta rounded-3" onclick="openAreaModal()">+ Nueva Área</button>
-                <button type="button" class="btn btn-sm btn-pronta rounded-3" onclick="openCategoryModal()">+ Nueva Categoría</button>
-              </div>
-            </div>
 
-            <div class="row g-3" id="areas-categories-manager">
-              <div class="col-12 text-muted small">Cargando áreas y categorías...</div>
-            </div>
-          </div>
           <div class="table-card">
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
@@ -324,6 +308,23 @@ body {
 
         <!-- ================= PESTAÑA 2: PRODUCTOS, KITS Y SERVICIOS ================= -->
         <div class="tab-pane fade" id="tab-products">
+             <!-- GESTOR DE ÁREAS DEL CATÁLOGO Y CATEGORÍAS -->
+          <div class="card border-0 rounded-4 mb-4 p-3 p-md-4" style="background:#fff; border:1px solid #EBE6E2 !important;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h5 class="mb-0 brand-serif">Áreas del Catálogo y Categorías</h5>
+                <div class="small text-muted">Cada categoría pertenece a un área específica. Si un área o categoría tiene ítems, te pedirá reasignarlos antes de borrar.</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-pronta rounded-3" onclick="openAreaModal()">+ Nueva Área</button>
+                <button type="button" class="btn btn-sm btn-pronta rounded-3" onclick="openCategoryModal()">+ Nueva Categoría</button>
+              </div>
+            </div>
+
+            <div class="row g-3" id="areas-categories-manager">
+              <div class="col-12 text-muted small">Cargando áreas y categorías...</div>
+            </div>
+          </div>
           <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <h4 class="mb-0">Catálogo Completo</h4>
             <div class="d-flex gap-2">
