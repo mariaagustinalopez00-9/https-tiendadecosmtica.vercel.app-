@@ -582,19 +582,13 @@ function renderCatalog() {
 }
 
 function renderNewlyArrived() {
-  return;
   const container = document.getElementById('newly-arrived-container');
-  if (!container) return;
-  const container = document.getElementById('newly-arrived-container');
-  if (!container) return;
-
-  const flagged = allProducts.filter(p => p.is_new === true || p.featured === true);
-  const arrivals = (flagged.length ? flagged : allProducts).slice(0, 8);
-
-  if (!arrivals.length) {
-    container.innerHTML = '<div class="swiper-slide text-muted py-4">Próximamente nuevos lanzamientos.</div>';
-    return;
+  if (container) {
+    const sectionEl = container.closest('section') || container;
+    sectionEl.classList.add('d-none');
   }
+  return;
+}
 
   container.innerHTML = arrivals.map(p => buildProductCard(p, true)).join('');
 
