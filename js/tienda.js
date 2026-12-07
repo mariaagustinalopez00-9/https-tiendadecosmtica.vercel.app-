@@ -342,15 +342,7 @@ async function loadStoreData() {
     allShippingMethods = shipRes.data || [];
 
     if (!areaRes.error && Array.isArray(areaRes.data) && areaRes.data.length) {
-      allAreas = areaRes.data.map(a => ({
-        id: a.id,
-        slug: a.slug,
-        label: a.label,
-        is_active: a.is_active !== false,
-        requires_whatsapp: Boolean(a.requires_whatsapp),
-        sort_order: Number(a.sort_order || 0)
-      }));
-      activeAreas = allAreas.filter(a => a.is_active !== false);
+      setAreasState(areaRes.data);
     }
 
     renderCategories();
@@ -358,29 +350,12 @@ async function loadStoreData() {
     renderNewlyArrived();
     populateShippingOptions();
   } catch (err) {
-    console.warn('Error cargando datos de la tienda:', err);
-  }
-}
-async function loadStoreData() {
-  try {
-    const [catRes, prodRes, shipRes] = await Promise.all([
-      sb.from('categories').select('*'),
-      sb.from('products').select('*').order('created_at', { ascending: false }),
-      sb.from('shipping_methods').select('*')
-    ]);
-
-    allCategories = catRes.data || [];
-    allProducts = prodRes.data || [];
-    allShippingMethods = shipRes.data || [];
-
-    renderCategories();
-    renderCatalog();
-    renderNewlyArrived();
-    populateShippingOptions();
-  } catch (err) {
     console.error('Error cargando datos de Supabase:', err);
-    document.getElementById('products-grid').innerHTML =
-      '<div class="col-12 text-center py-5 text-danger">No se pudo conectar con el catálogo. Verificá tu conexión.</div>';
+    const grid = document.getElementById('products-grid');
+    if (grid) {
+      grid.innerHTML =
+        '<div class="col-12 text-center py-5 text-danger">No se pudo conectar con el catálogo. Verificá tu conexión.</div>';
+    }
   }
 }
 
