@@ -618,30 +618,40 @@ window.selectServiceSub = function (sub) {
 };
 
 window.filterByCategory = function (catId) {
-  const catObj = (typeof allCategories !== 'undefined' && Array.isArray(allCategories))
-    ? allCategories.find(c => String(c.id) === String(catId) || String(c.slug || '').toLowerCase() === String(catId).toLowerCase())
-    : null;
-
-  const catName = String(catObj?.name || catObj?.nombre || catId || '').toLowerCase();
-  const isLimpiezas = catName.includes('limpieza') || String(catId).toLowerCase().includes('limpieza');
-
-  if (isLimpiezas) {
+  if (catId === 'all') {
     activeCategoryId = 'all';
-    activeSection = 'servicios';
-    activeServicesSub = 'limpiezas';
+    activeSection = 'all';
+    activeServiceSub = 'all';
   } else {
-    activeCategoryId = catId;
-    activeSection = catId === 'all' ? 'all' : 'productos';
-    activeServicesSub = 'all';
+    const catObj = (allCategories || []).find(
+      c => String(c.id) === String(catId) || getCategoryLabel(c).toLowerCase() === String(catId).toLowerCase()
+    );
+
+    const catLabel = getCategoryLabel(catObj).toLowerCase();
+    const targetArea = getCategoryAreaSlug(catObj);
+    const isLimpiezas = targetArea === 'servicios' && catLabel.includes('limpieza');
+
+    if (isLimpiezas) {
+      activeCategoryId = 'all';
+      activeSection = 'servicios';
+      activeServiceSub = 'limpiezas';
+    } else if (targetArea === 'servicios') {
+      activeCategoryId = catId;
+      activeSection = 'servicios';
+      activeServiceSub = 'all';
+    } else {
+      activeCategoryId = catId;
+      activeSection = targetArea;
+      activeServiceSub = 'all';
+    }
   }
 
   document.querySelectorAll('#catalog-tabs .nav-link').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.section === activeSection);
   });
-
-  if (typeof updateServicesSubfiltersUI === 'function') {
-    updateServicesSubfiltersUI();
-  }
+  document.querySelectorAll('#services-subfilters button').forEach(btn => {
+    btn.classList.toggle('active-pill', btn.dataset.sub === activeServiceSub);
+  });
 
   renderCategories();
   renderCatalog();
