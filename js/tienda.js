@@ -588,23 +588,7 @@ function renderNewlyArrived() {
     sectionEl.classList.add('d-none');
   }
   return;
-}
-
-  container.innerHTML = arrivals.map(p => buildProductCard(p, true)).join('');
-
-  new Swiper('.new-arrivals-carousel', {
-    slidesPerView: 1.2,
-    spaceBetween: 20,
-    navigation: {
-      nextEl: '.new-arrivals-next',
-      prevEl: '.new-arrivals-prev'
-    },
-    breakpoints: {
-      576: { slidesPerView: 2 },
-      992: { slidesPerView: 3 },
-      1200: { slidesPerView: 4 }
-    }
-  });
+ 
 }
 
 // ============================================================
