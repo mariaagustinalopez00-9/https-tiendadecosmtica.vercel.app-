@@ -428,11 +428,12 @@
             <div class="search-bar row bg-light p-2 rounded-4 align-items-center">
               <div class="col-md-4">
                 <select id="header-category-filter" class="form-select border-0 bg-transparent small">
-                  <option value="all">Todas las secciones</option>
-                  <option value="productos">Productos</option>
-                  <option value="kits">Kits & Gift</option>
-                  <option value="servicios">Servicios</option>
-                </select>
+  <option value="all">Todas las secciones</option>
+  <option value="talleres">Talleres &amp; Encuentros</option>
+  <option value="productos">Productos</option>
+  <option value="kits">Kits &amp; Gift</option>
+  <option value="servicios">Servicios</option>
+</select>
               </div>
               <div class="col-md-7">
                 <input id="desktop-search-input" type="text" class="form-control border-0 bg-transparent" placeholder="Buscar cosméticos, kits o limpiezas..." />
@@ -502,6 +503,16 @@
                 </div>
                 <div class="offcanvas-body justify-content-center">
                <ul class="navbar-nav menu-list list-unstyled d-flex gap-md-4 mb-0">
+              <li class="nav-item dropdown pronta-nav-dropdown">
+                <li class="nav-item dropdown pronta-nav-dropdown" id="nav-item-talleres">
+                <a href="#catalogo" class="nav-link dropdown-toggle fw-semibold" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Talleres &amp; Encuentros
+                </a>
+                <ul class="dropdown-menu border-0 shadow-sm rounded-4 p-2" id="nav-dropdown-talleres">
+                  <li><a class="dropdown-item rounded-3" href="#catalogo" onclick="navigateFromNav('talleres', 'all')">Ver todos los Talleres &amp; Encuentros</a></li>
+                </ul>
+              </li>
+
               <li class="nav-item dropdown pronta-nav-dropdown">
                 <a href="#catalogo" class="nav-link dropdown-toggle fw-semibold" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                   Productos
@@ -623,6 +634,7 @@
             <nav>
               <div class="nav nav-tabs border-0" id="catalog-tabs" role="tablist">
                 <button class="nav-link text-uppercase fs-6 active" data-section="all" type="button" onclick="selectCatalogTab('all')">Todos</button>
+                <button class="nav-link text-uppercase fs-6" data-section="talleres" type="button" onclick="selectCatalogTab('talleres')">Talleres &amp; Encuentros</button>
                 <button class="nav-link text-uppercase fs-6" data-section="productos" type="button" onclick="selectCatalogTab('productos')">Productos</button>
                 <button class="nav-link text-uppercase fs-6" data-section="kits" type="button" onclick="selectCatalogTab('kits')">Kits & Gift</button>
                 <button class="nav-link text-uppercase fs-6" data-section="servicios" type="button" onclick="selectCatalogTab('servicios')">Servicios</button>
