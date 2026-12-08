@@ -776,14 +776,20 @@ window.openProductDetail = function (prodId) {
   const safeDescription = escapeHTML(prod.description || 'Consultanos por WhatsApp para conocer más detalles y modo de uso.');
   const body = document.getElementById('product-detail-body');
   const isWhatsAppService = prod.whatsappOnly === true || (section === 'servicios' && detectServiceSubtype(prod) === 'limpiezas');
+      const isQuoteOnly = Boolean(prod.quote_only);
+      const quoteWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero solicitar cotización por: ${prod.name || ''}`)}`;
 
-  const modalAction = isWhatsAppService
-    ? `<a href="${getServiceWhatsAppUrl(prod)}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
-         Coordinar Turno por privado
-       </a>`
-    : `<button class="btn btn-pronta btn-lg w-100 rounded-3" onclick="addToCart('${escapeHTML(prod.id)}'); bootstrap.Modal.getInstance(document.getElementById('productDetailModal')).hide();">
-         Agregar al Carrito
-       </button>`;
+      const modalAction = isQuoteOnly
+        ? `<a href="${quoteWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
+             Solicitar Cotización
+           </a>`
+        : isWhatsAppService
+          ? `<a href="${getServiceWhatsAppUrl(prod)}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
+               Coordinar Turno por privado
+             </a>`
+          : `<button class="btn btn-pronta btn-lg w-100 rounded-3" onclick="addToCart('${escapeHTML(prod.id)}'); bootstrap.Modal.getInstance(document.getElementById('productDetailModal')).hide();">
+               Agregar al Carrito
+             </button>`;
 
   const infoBadge = isWhatsAppService
     ? `<div class="small bg-light p-2 rounded-3 mb-4">
