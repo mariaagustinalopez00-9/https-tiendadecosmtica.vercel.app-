@@ -1676,6 +1676,8 @@ if (mode === 'edit' && oldSlug) {
     window.openProductModal = function (prodId = null) {
       const form = document.getElementById('product-form');
       form.reset();
+      const quoteEl = document.getElementById('prod-quote-only');
+      const priceEl = document.getElementById('prod-price');
 
       if (prodId) {
         const prod = products.find(p => String(p.id) === String(prodId));
@@ -1691,12 +1693,19 @@ if (mode === 'edit' && oldSlug) {
         document.getElementById('prod-image').value = prod.image_url || '';
         document.getElementById('prod-description').value = prod.description || '';
         document.getElementById('prod-is-new').checked = Boolean(prod.is_new);
+        if (quoteEl) quoteEl.checked = Boolean(prod.quote_only);
+        if (priceEl) {
+          priceEl.disabled = Boolean(prod.quote_only);
+          if (prod.quote_only) priceEl.value = 0;
+        }
         renderQtyTiersEditor(prod.qty_tiers || []);
       } else {
         document.getElementById('productModalTitle').textContent = 'Nuevo Ítem';
         document.getElementById('prod-edit-mode').value = 'create';
         document.getElementById('prod-id').value = '';
         document.getElementById('prod-section').value = 'productos';
+        if (quoteEl) quoteEl.checked = false;
+        if (priceEl) priceEl.disabled = false;
         populateCategorySelect();
         renderQtyTiersEditor([]);
       }
@@ -1704,6 +1713,16 @@ if (mode === 'edit' && oldSlug) {
       new bootstrap.Modal(document.getElementById('productModal')).show();
     };
 
+    document.getElementById('prod-quote-only')?.addEventListener('change', (e) => {
+      const priceEl = document.getElementById('prod-price');
+      if (!priceEl) return;
+      if (e.target.checked) {
+        priceEl.value = 0;
+        priceEl.disabled = true;
+      } else {
+        priceEl.disabled = false;
+      }
+    });
     document.getElementById('product-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const mode = document.getElementById('prod-edit-mode').value;
