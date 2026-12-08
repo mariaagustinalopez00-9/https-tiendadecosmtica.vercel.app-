@@ -1735,17 +1735,17 @@ if (mode === 'edit' && oldSlug) {
       const prodId = document.getElementById('prod-id').value;
       const catVal = document.getElementById('prod-category').value;
       const catObj = categories.find(c => String(c.id) === String(catVal));
-
+      const quoteOnly = Boolean(document.getElementById('prod-quote-only')?.checked);
       const payload = {
         name: document.getElementById('prod-name').value.trim(),
-        price: Number(document.getElementById('prod-price').value || 0),
+        price: quoteOnly ? 0 : Number(document.getElementById('prod-price').value || 0),
         section: document.getElementById('prod-section').value,
         category_id: catObj ? catObj.id : null,
         category: catObj?.id || catVal || null,
         presentation: document.getElementById('prod-presentation').value.trim(),
         image_url: document.getElementById('prod-image').value.trim(),
         description: document.getElementById('prod-description').value.trim(),
-        is_new: document.getElementById('prod-is-new').checked,
+        quote_only: quoteOnly,
         qty_tiers: getQtyTiersFromEditor()
       };
       
