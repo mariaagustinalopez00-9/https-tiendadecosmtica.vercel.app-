@@ -465,10 +465,11 @@ window.selectAreaSubcategory = function (catId) {
 
 function renderNavbarDropdowns() {
   const sections = [
-    { slug: 'talleres', label: 'todos los Talleres & Encuentros', elId: 'nav-dropdown-talleres' },
-    { slug: 'productos', label: 'todos los Productos', elId: 'nav-dropdown-productos' },
-    { slug: 'kits', label: 'todos los Kits & Gift', elId: 'nav-dropdown-kits' },
-    { slug: 'servicios', label: 'todos los Servicios', elId: 'nav-dropdown-servicios' }
+      { slug: 'talleres', label: 'todos los Talleres & Encuentros', elId: 'nav-dropdown-talleres' },
+      { slug: 'productos', label: 'todos los Productos', elId: 'nav-dropdown-productos' },
+      { slug: 'kits', label: 'todos los Kits & Gift', elId: 'nav-dropdown-kits' },
+      { slug: 'servicios', label: 'todos los Servicios', elId: 'nav-dropdown-servicios' }
+    ];
 
   sections.forEach(sec => {
     const menuEl = document.getElementById(sec.elId);
