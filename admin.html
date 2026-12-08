@@ -472,7 +472,12 @@ body {
                 <label class="form-label small fw-bold">Descripción</label>
                 <textarea id="prod-description" class="form-control" rows="3" placeholder="Beneficios, activos principales, modo de uso o detalle del servicio..."></textarea>
               </div>
-
+<div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="prod-is-new">
+                  <label class="form-check-label small" for="prod-is-new">Marcar como Nuevo</label>
+                </div>
+              </div>
 <div class="col-12">
                 <div class="form-check form-switch">
                   <input class="form-check-input" type="checkbox" id="prod-quote-only">
@@ -1692,7 +1697,8 @@ if (mode === 'edit' && oldSlug) {
         document.getElementById('prod-presentation').value = prod.presentation || '';
         document.getElementById('prod-image').value = prod.image_url || '';
         document.getElementById('prod-description').value = prod.description || '';
-        document.getElementById('prod-is-new').checked = Boolean(prod.is_new);
+        const isNewEl = document.getElementById('prod-is-new');
+        if (isNewEl) isNewEl.checked = Boolean(prod.is_new);
         if (quoteEl) quoteEl.checked = Boolean(prod.quote_only);
         if (priceEl) {
           priceEl.disabled = Boolean(prod.quote_only);
