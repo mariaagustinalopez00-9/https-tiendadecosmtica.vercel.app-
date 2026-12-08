@@ -176,6 +176,7 @@ function detectServiceSubtype(prod) {
 }
 
 function getSectionLabel(section) {
+  if (section === 'talleres') return 'Talleres & Encuentros';
   if (section === 'kits') return 'Kits & Gift';
   if (section === 'servicios') return 'Servicio';
   return 'Producto';
@@ -464,10 +465,10 @@ window.selectAreaSubcategory = function (catId) {
 
 function renderNavbarDropdowns() {
   const sections = [
-    { slug: 'productos', label: 'Todos los Productos', elId: 'nav-dropdown-productos' },
-    { slug: 'kits', label: 'Todos los Kits & Gift', elId: 'nav-dropdown-kits' },
-    { slug: 'servicios', label: 'Todos los Servicios', elId: 'nav-dropdown-servicios' }
-  ];
+    { slug: 'talleres', label: 'todos los Talleres & Encuentros', elId: 'nav-dropdown-talleres' },
+    { slug: 'productos', label: 'todos los Productos', elId: 'nav-dropdown-productos' },
+    { slug: 'kits', label: 'todos los Kits & Gift', elId: 'nav-dropdown-kits' },
+    { slug: 'servicios', label: 'todos los Servicios', elId: 'nav-dropdown-servicios' }
 
   sections.forEach(sec => {
     const menuEl = document.getElementById(sec.elId);
