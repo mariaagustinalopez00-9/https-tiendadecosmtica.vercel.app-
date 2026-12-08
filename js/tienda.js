@@ -531,8 +531,13 @@ function buildProductCard(prod, isSlide = false) {
   const subtitle = escapeHTML(prod.presentation || prod.volume || getCategoryName(prod.category_id || prod.category) || getSectionLabel(section));
 
   const isWhatsAppService = prod.whatsappOnly === true || (section === 'servicios' && detectServiceSubtype(prod) === 'limpiezas');
-
-  const actionButton = isWhatsAppService
+  const isQuoteOnly = Boolean(prod.quote_only);
+  const quoteWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero solicitar cotización por: ${prod.name || ''}`)}`;
+  const actionButton = isQuoteOnly
+  ? `<a href="${quoteWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
+       Solicitar Cotización
+     </a>`
+  : isWhatsAppService
     ? `<a href="${getServiceWhatsAppUrl(prod)}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
          Coordinar Turno por privado
        </a>`
@@ -540,7 +545,9 @@ function buildProductCard(prod, isSlide = false) {
          Agregar al carrito
        </button>`;
 
-  const priceRowRight = isWhatsAppService
+const priceRowRight = isQuoteOnly
+  ? ``
+  : isWhatsAppService
     ? `<span class="small text-pronta-sage fw-semibold">Turno previo</span>`
     : `<span class="small text-success fw-semibold">5% OFF transf.</span>`;
 
@@ -906,7 +913,7 @@ function saveCart() {
 
 window.addToCart = function (prodId) {
   const prod = findItemById(prodId);
-  if (!prod) return;
+      if (!prod || Boolean(prod.quote_only)) return;
 
   const existing = cart.find(i => String(i.productId) === String(prod.id));
   if (existing) {
