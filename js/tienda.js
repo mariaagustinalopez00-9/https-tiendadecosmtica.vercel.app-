@@ -537,15 +537,6 @@ function buildProductCard(prod, isSlide = false) {
 const courseWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero bloquear el valor y anotarme en el curso: ${prod.name || ''}`)}`;
   const transferPct = Number(prod.transfer_discount_pct || 0);
 
-const priceRowRight = isCourseLock
-  ? `<span class="small text-pronta-sage fw-semibold">Valor bloqueado</span>`
-  : isQuoteOnly
-    ? ``
-    : isWhatsAppService
-      ? `<span class="small text-pronta-sage fw-semibold">Turno previo</span>`
-      : transferPct > 0
-        ? `<span class="small text-success fw-semibold">${transferPct}% OFF transf.</span>`
-        : ``;
   const actionButton = isCourseLock
         ? `<a href="${courseWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
             Deseo Participar
