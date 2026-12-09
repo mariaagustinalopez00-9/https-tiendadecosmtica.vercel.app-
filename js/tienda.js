@@ -552,24 +552,24 @@ const priceRowRight = isQuoteOnly
     : `<span class="small text-success fw-semibold">5% OFF transf.</span>`;
 
   const cardInner = `
-    <div class="product-item position-relative">
-      <div>
-        <figure onclick="openProductDetail('${escapeHTML(prod.id)}')">
-          <img src="${imgUrl}" alt="${safeName}" loading="lazy">
-        </figure>
-        <span class="product-badge-section">${escapeHTML(getSectionLabel(section))}</span>
-        <h3 onclick="openProductDetail('${escapeHTML(prod.id)}')">${safeName}</h3>
-        <div class="small text-muted mb-2">${subtitle}</div>
-      </div>
-      <div>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="price">${formatARS(price)}</span>
-          ${priceRowRight}
-        </div>
-        ${actionButton}
-      </div>
+  <div class="product-item position-relative">
+    <div>
+      <figure onclick="openProductDetail('${escapeHTML(prod.id)}')">
+        <img src="${imgUrl}" alt="${safeName}" loading="lazy">
+      </figure>
+      <span class="product-badge-section">${escapeHTML(getSectionLabel(section))}</span>
+      <h3 onclick="openProductDetail('${escapeHTML(prod.id)}')">${safeName}</h3>
+      <div class="small text-muted mb-2">${subtitle}</div>
     </div>
-  `;
+    <div class="mt-auto">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="price">${isQuoteOnly ? 'A cotizar' : formatARS(price)}</span>
+        ${priceRowRight}
+      </div>
+      ${actionButton}
+    </div>
+  </div>
+`;
 
   return isSlide
     ? `<div class="swiper-slide h-auto">${cardInner}</div>`
