@@ -533,10 +533,16 @@ function buildProductCard(prod, isSlide = false) {
   const isWhatsAppService = prod.whatsappOnly === true || (section === 'servicios' && detectServiceSubtype(prod) === 'limpiezas');
   const isQuoteOnly = Boolean(prod.quote_only);
   const quoteWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero solicitar cotización por: ${prod.name || ''}`)}`;
-  const actionButton = isQuoteOnly
-  ? `<a href="${quoteWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
-       Solicitar Cotización
-     </a>`
+  const isCourseLock = Boolean(prod.course_only);
+const courseWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero bloquear el valor y anotarme en el curso: ${prod.name || ''}`)}`;
+  const actionButton = isCourseLock
+        ? `<a href="${courseWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
+            Deseo Participar
+          </a>`
+        : isQuoteOnly
+          ? `<a href="${quoteWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
+              Solicitar Cotización
+            </a>`
   : isWhatsAppService
     ? `<a href="${getServiceWhatsAppUrl(prod)}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-sm w-100 rounded-3 py-2 text-decoration-none">
          Coordinar Turno por privado
