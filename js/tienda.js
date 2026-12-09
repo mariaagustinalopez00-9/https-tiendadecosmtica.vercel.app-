@@ -562,7 +562,7 @@ const priceRowRight = isCourseLock
          Agregar al carrito
        </button>`;
 
-const priceRowRight = isQuoteOnly
+const priceRowRight = isCourseLock
   ? ``
   : isWhatsAppService
     ? `<span class="small text-pronta-sage fw-semibold">Turno previo</span>`
