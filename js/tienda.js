@@ -800,7 +800,14 @@ window.resetFilters = function () {
   if (desktopInput) desktopInput.value = '';
   selectCatalogTab('all');
 };
+const selectedVariantByProduct = {};
 
+function getSelectedVariant(prod) {
+  const variants = getProductVariants(prod);
+  if (!variants.length) return null;
+  const savedIdx = selectedVariantByProduct[String(prod.id)];
+  return variants.find(v => v.index === savedIdx) || variants[0];
+}
 function getProductVariants(prod) {
   if (!prod || !Array.isArray(prod.variants)) return [];
   return prod.variants
