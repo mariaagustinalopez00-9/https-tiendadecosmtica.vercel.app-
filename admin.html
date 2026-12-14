@@ -453,6 +453,9 @@ body {
   </div>
 </div>
 
+      </div>
+    </main>
+  </div>
 <!-- MODAL: CREAR / EDITAR KIT PERSONALIZADO -->
 <div class="modal fade" id="customKitModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
@@ -550,10 +553,6 @@ body {
     </div>
   </div>
 </div>
-      </div>
-    </main>
-  </div>
-
   <!-- MODAL: CREAR / EDITAR PRODUCTO, KIT O SERVICIO -->
   <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -1067,19 +1066,6 @@ window.deleteCustomKit = async function (kitId) {
   showToast('Kit eliminado');
   await loadAllData();
 };
-
-    function formatARS(num) {
-      return '$' + Number(num || 0).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-    }
-
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
 
     function safeImageUrl(url, fallback = 'https://placehold.co/100x100/FAF8F6/333333?text=P') {
       const clean = String(url || '').trim();
