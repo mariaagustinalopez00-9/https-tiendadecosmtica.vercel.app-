@@ -942,25 +942,42 @@ function saveCart() {
   renderCart();
 }
 
-window.addToCart = function (prodId) {
+window.addToCart = function (prodId, explicitVariantIndex = null) {
   const prod = findItemById(prodId);
-      if (!prod || Boolean(prod.quote_only)) return;
+  if (!prod || Boolean(prod.quote_only)) return;
 
-  const existing = cart.find(i => String(i.productId) === String(prod.id));
+  const variants = getProductVariants(prod);
+  let chosenVariant = null;
+  if (variants.length) {
+    if (explicitVariantIndex !== null && explicitVariantIndex !== undefined) {
+      chosenVariant = variants.find(v => v.index === Number(explicitVariantIndex)) || variants[0];
+      selectedVariantByProduct[String(prod.id)] = chosenVariant.index;
+    } else {
+      chosenVariant = getSelectedVariant(prod);
+    }
+  }
+
+  const finalPrice = chosenVariant ? chosenVariant.price : Number(prod.price || 0);
+  const finalName = chosenVariant ? `${prod.name} (${chosenVariant.label})` : prod.name;
+  const cartItemKey = chosenVariant ? `${prod.id}__${chosenVariant.index}` : String(prod.id);
+
+  const existing = cart.find(i => String(i.cartKey || i.productId) === cartItemKey);
   if (existing) {
     existing.qty += 1;
   } else {
     cart.push({
+      cartKey: cartItemKey,
       productId: prod.id,
-      name: prod.name,
-      price: Number(prod.price || 0),
+      variantLabel: chosenVariant ? chosenVariant.label : null,
+      name: finalName,
+      price: finalPrice,
       section: detectProductSection(prod),
       qty: 1
     });
   }
 
   saveCart();
-  showToast(`Agregado: ${prod.name}`);
+  showToast(`Agregado: ${finalName}`);
 };
 
 window.updateCartQty = function (prodId, delta) {
