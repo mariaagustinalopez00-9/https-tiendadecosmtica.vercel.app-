@@ -834,239 +834,6 @@ body {
     let shippingMethods = [];
     let customKits = [];
 
-// Incluí sb.from('custom_kits').select('*').order('created_at', { ascending: false })
-// dentro de loadAllData() y asigná: customKits = ckRes.data || [];
-
-function addContainerOptionRow(opt = {}) {
-  const box = document.getElementById('ck-containers-list');
-  if (!box) return;
-  const row = document.createElement('div');
-  row.className = 'row g-2 align-items-center ck-container-row';
-  row.innerHTML = `
-    <div class="col-md-5">
-      <input type="text" class="form-control form-control-sm ck-cont-name" placeholder="Nombre neceser (ej: Neceser Lino M)" value="${escapeHTML(opt.name || '')}">
-    </div>
-    <div class="col-md-3">
-      <input type="number" min="0" step="1" class="form-control form-control-sm ck-cont-price" placeholder="Valor / Extra ARS (0 = incluido)" value="${opt.price ?? 0}">
-    </div>
-    <div class="col-md-3">
-      <input type="url" class="form-control form-control-sm ck-cont-img" placeholder="URL imagen neceser (opcional)" value="${escapeHTML(opt.image_url || '')}">
-    </div>
-    <div class="col-md-1 text-end">
-      <button type="button" class="btn btn-sm btn-outline-danger px-2" onclick="this.closest('.ck-container-row').remove()">×</button>
-    </div>
-  `;
-  box.appendChild(row);
-}
-
-function getContainerOptionsFromEditor() {
-  const list = [];
-  document.querySelectorAll('#ck-containers-list .ck-container-row').forEach(row => {
-    const name = row.querySelector('.ck-cont-name')?.value.trim() || '';
-    const price = Number(row.querySelector('.ck-cont-price')?.value || 0);
-    const image_url = row.querySelector('.ck-cont-img')?.value.trim() || '';
-    if (name) {
-      list.push({ name, price: isNaN(price) ? 0 : price, image_url });
-    }
-  });
-  return list;
-}
-
-function renderKitProductCheckboxes(containerId, selectedList = [], prefix = 'inc') {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-
-  const selectedMap = new Map();
-  (Array.isArray(selectedList) ? selectedList : []).forEach(item => {
-    const pid = typeof item === 'string' ? item : item.product_id;
-    const vars = Array.isArray(item?.variant_indices) ? item.variant_indices : [];
-    selectedMap.set(String(pid), vars);
-  });
-
-  if (!products.length) {
-    box.innerHTML = '<div class="col-12 small text-muted">Cargá primero productos en el catálogo.</div>';
-    return;
-  }
-
-  box.innerHTML = products.map(p => {
-    const pid = String(p.id);
-    const checked = selectedMap.has(pid);
-    const allowedVars = selectedMap.get(pid) || [];
-    const prodVars = Array.isArray(p.variants) ? p.variants : [];
-
-    const variantsHtml = prodVars.length
-      ? `<div class="mt-2 ps-4 d-flex flex-wrap gap-2">
-          ${prodVars.map((v, idx) => {
-            const vChecked = !checked || allowedVars.length === 0 || allowedVars.includes(idx);
-            return `
-              <label class="form-check form-check-inline small m-0">
-                <input class="form-check-input ${prefix}-var-chk" type="checkbox" data-prod-id="${escapeHTML(pid)}" data-var-idx="${idx}" ${vChecked ? 'checked' : ''}>
-                <span>${escapeHTML(v.label || v.name || `Medida ${idx + 1}`)} (${formatARS(v.price)})</span>
-              </label>
-            `;
-          }).join('')}
-        </div>`
-      : '';
-
-    return `
-      <div class="col-md-6">
-        <div class="border rounded-3 p-2 bg-white">
-          <label class="form-check d-flex align-items-center gap-2 m-0">
-            <input class="form-check-input ${prefix}-prod-chk" type="checkbox" value="${escapeHTML(pid)}" ${checked ? 'checked' : ''}>
-            <span class="small fw-semibold">${escapeHTML(p.name)}</span>
-            <span class="ms-auto small text-muted">${formatARS(p.price)}</span>
-          </label>
-          ${variantsHtml}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function getSelectedKitProducts(containerId, prefix = 'inc') {
-  const box = document.getElementById(containerId);
-  if (!box) return [];
-  const result = [];
-  box.querySelectorAll(`.${prefix}-prod-chk:checked`).forEach(chk => {
-    const pid = chk.value;
-    const varChks = Array.from(box.querySelectorAll(`.${prefix}-var-chk[data-prod-id="${CSS.escape(pid)}"]`));
-    const checkedVarIndices = varChks.filter(v => v.checked).map(v => Number(v.dataset.varIdx));
-    result.push({
-      product_id: pid,
-      variant_indices: varChks.length > 0 && checkedVarIndices.length < varChks.length ? checkedVarIndices : []
-    });
-  });
-  return result;
-}
-
-window.openCustomKitModal = function (kitId = null) {
-  document.getElementById('custom-kit-form').reset();
-  document.getElementById('ck-containers-list').innerHTML = '';
-
-  if (kitId) {
-    const kit = customKits.find(k => String(k.id) === String(kitId));
-    if (!kit) return;
-    document.getElementById('customKitModalTitle').textContent = 'Editar Kit Personalizado';
-    document.getElementById('ck-edit-mode').value = 'edit';
-    document.getElementById('ck-id').value = kit.id;
-    document.getElementById('ck-name').value = kit.name || '';
-    document.getElementById('ck-base-price').value = kit.base_price ?? 0;
-    document.getElementById('ck-pricing-mode').value = kit.pricing_mode || 'fixed_base';
-    document.getElementById('ck-discount-pct').value = kit.discount_percent ?? 0;
-    document.getElementById('ck-addon-discount-pct').value = kit.addon_discount_percent ?? 15;
-    document.getElementById('ck-min-items').value = kit.min_items ?? 1;
-    document.getElementById('ck-max-items').value = kit.max_items ?? '';
-    document.getElementById('ck-max-accessories').value = kit.max_accessories ?? '';
-    document.getElementById('ck-description').value = kit.description || '';
-    document.getElementById('ck-active').checked = kit.active !== false;
-
-    const conts = Array.isArray(kit.container_options) && kit.container_options.length ? kit.container_options : [{}];
-    conts.forEach(c => addContainerOptionRow(c));
-    renderKitProductCheckboxes('ck-included-products-box', kit.included_products || [], 'inc');
-    renderKitProductCheckboxes('ck-addon-products-box', kit.addon_products || [], 'add');
-  } else {
-    document.getElementById('customKitModalTitle').textContent = 'Nuevo Kit Personalizado';
-    document.getElementById('ck-edit-mode').value = 'create';
-    document.getElementById('ck-id').value = '';
-    document.getElementById('ck-active').checked = true;
-    addContainerOptionRow({});
-    renderKitProductCheckboxes('ck-included-products-box', [], 'inc');
-    renderKitProductCheckboxes('ck-addon-products-box', [], 'add');
-  }
-
-  new bootstrap.Modal(document.getElementById('customKitModal')).show();
-};
-
-document.getElementById('custom-kit-form')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const mode = document.getElementById('ck-edit-mode').value;
-  const kitId = document.getElementById('ck-id').value;
-  const maxItemsVal = document.getElementById('ck-max-items').value;
-  const maxAccVal = document.getElementById('ck-max-accessories').value;
-
-  const payload = {
-    name: document.getElementById('ck-name').value.trim(),
-    description: document.getElementById('ck-description').value.trim(),
-    base_price: Number(document.getElementById('ck-base-price').value || 0),
-    pricing_mode: document.getElementById('ck-pricing-mode').value,
-    discount_percent: Number(document.getElementById('ck-discount-pct').value || 0),
-    addon_discount_percent: Number(document.getElementById('ck-addon-discount-pct').value || 0),
-    min_items: Number(document.getElementById('ck-min-items').value || 0),
-    max_items: maxItemsVal !== '' ? Number(maxItemsVal) : null,
-    max_accessories: maxAccVal !== '' ? Number(maxAccVal) : null,
-    container_options: getContainerOptionsFromEditor(),
-    included_products: getSelectedKitProducts('ck-included-products-box', 'inc'),
-    addon_products: getSelectedKitProducts('ck-addon-products-box', 'add'),
-    active: Boolean(document.getElementById('ck-active').checked)
-  };
-
-  const res = mode === 'edit' && kitId
-    ? await sb.from('custom_kits').update(payload).eq('id', kitId)
-    : await sb.from('custom_kits').insert([payload]);
-
-  if (res.error) {
-    showToast('Error al guardar kit: ' + res.error.message);
-    return;
-  }
-
-  bootstrap.Modal.getInstance(document.getElementById('customKitModal')).hide();
-  showToast(mode === 'edit' ? 'Kit actualizado' : 'Kit personalizado creado');
-  await loadAllData();
-});
-
-function renderCustomKitsAdmin() {
-  const tbody = document.getElementById('custom-kits-tbody');
-  if (!tbody) return;
-
-  if (!customKits.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Todavía no creaste kits personalizables.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = customKits.map(k => {
-    const contCount = Array.isArray(k.container_options) ? k.container_options.length : 0;
-    const incCount = Array.isArray(k.included_products) ? k.included_products.length : 0;
-    const addCount = Array.isArray(k.addon_products) ? k.addon_products.length : 0;
-    const priceDesc = k.pricing_mode === 'fixed_base'
-      ? `${formatARS(k.base_price)} base (+${k.addon_discount_percent || 0}% OFF extras)`
-      : `${k.discount_percent || 0}% OFF sobre selección`;
-
-    return `
-      <tr>
-        <td>
-          <div class="fw-bold small">${escapeHTML(k.name)}</div>
-          <div class="text-muted" style="font-size:0.75rem;">${escapeHTML(k.description || '')}</div>
-        </td>
-        <td class="small fw-semibold">${escapeHTML(priceDesc)}</td>
-        <td class="small">${contCount} opción(es)</td>
-        <td class="small">${incCount} base · ${addCount} extra(s)</td>
-        <td>
-          <span class="badge rounded-pill ${k.active !== false ? 'bg-success' : 'bg-secondary text-white'}">
-            ${k.active !== false ? 'Activo' : 'Pausado'}
-          </span>
-        </td>
-        <td class="text-end">
-          <div class="d-inline-flex gap-1">
-            <button type="button" class="btn btn-sm btn-outline-pronta" onclick="openCustomKitModal('${escapeHTML(k.id)}')">Editar</button>
-            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCustomKit('${escapeHTML(k.id)}')">🗑️</button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-window.deleteCustomKit = async function (kitId) {
-  if (!confirm('¿Eliminar este kit personalizable?')) return;
-  const { error } = await sb.from('custom_kits').delete().eq('id', kitId);
-  if (error) {
-    showToast('Error al eliminar kit: ' + error.message);
-    return;
-  }
-  showToast('Kit eliminado');
-  await loadAllData();
-};
-
     function safeImageUrl(url, fallback = 'https://placehold.co/100x100/FAF8F6/333333?text=P') {
       const clean = String(url || '').trim();
       if (!clean) return fallback;
@@ -2289,6 +2056,233 @@ if (mode === 'edit' && oldSlug) {
       await loadAllData();
     });
     
+ function addContainerOptionRow(opt = {}) {
+  const box = document.getElementById('ck-containers-list');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.className = 'row g-2 align-items-center ck-container-row';
+  row.innerHTML = `
+    <div class="col-md-5">
+      <input type="text" class="form-control form-control-sm ck-cont-name" placeholder="Nombre neceser (ej: Neceser Lino M)" value="${escapeHTML(opt.name || '')}">
+    </div>
+    <div class="col-md-3">
+      <input type="number" min="0" step="1" class="form-control form-control-sm ck-cont-price" placeholder="Valor / Extra ARS (0 = incluido)" value="${opt.price ?? 0}">
+    </div>
+    <div class="col-md-3">
+      <input type="url" class="form-control form-control-sm ck-cont-img" placeholder="URL imagen neceser (opcional)" value="${escapeHTML(opt.image_url || '')}">
+    </div>
+    <div class="col-md-1 text-end">
+      <button type="button" class="btn btn-sm btn-outline-danger px-2" onclick="this.closest('.ck-container-row').remove()">×</button>
+    </div>
+  `;
+  box.appendChild(row);
+}
+
+function getContainerOptionsFromEditor() {
+  const rows = Array.from(document.querySelectorAll('#ck-containers-list .ck-container-row'));
+  return rows
+    .map(r => ({
+      name: r.querySelector('.ck-cont-name')?.value.trim() || '',
+      price: Number(r.querySelector('.ck-cont-price')?.value || 0),
+      image_url: r.querySelector('.ck-cont-img')?.value.trim() || ''
+    }))
+    .filter(c => c.name.length > 0);
+}
+
+function renderKitProductCheckboxes(containerId, selectedItems = [], prefix = 'inc') {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const selectedMap = new Map(
+    (Array.isArray(selectedItems) ? selectedItems : []).map(item => [
+      String(item.product_id),
+      Array.isArray(item.variant_indices) ? item.variant_indices : []
+    ])
+  );
+
+  const activeProducts = (products || []).filter(p => p.active !== false);
+  if (!activeProducts.length) {
+    box.innerHTML = '<div class="text-muted small">No hay productos cargados en el catálogo.</div>';
+    return;
+  }
+
+  box.innerHTML = activeProducts.map(p => {
+    const pid = String(p.id);
+    const checked = selectedMap.has(pid);
+    const allowedVars = selectedMap.get(pid) || [];
+    const prodVars = Array.isArray(p.variants) ? p.variants : [];
+
+    const variantsHtml = prodVars.length
+      ? `<div class="mt-2 ps-4 d-flex flex-wrap gap-2">
+          ${prodVars.map((v, idx) => {
+            const vChecked = !checked || allowedVars.length === 0 || allowedVars.includes(idx);
+            return `
+              <label class="form-check form-check-inline small m-0">
+                <input class="form-check-input ${prefix}-var-chk" type="checkbox" data-prod-id="${escapeHTML(pid)}" data-var-idx="${idx}" ${vChecked ? 'checked' : ''}>
+                <span>${escapeHTML(v.label || v.name || `Medida ${idx + 1}`)} (${formatARS(v.price)})</span>
+              </label>
+            `;
+          }).join('')}
+        </div>`
+      : '';
+
+    return `
+      <div class="border-bottom py-2">
+        <div class="d-flex justify-content-between align-items-center">
+          <label class="form-check small m-0 fw-semibold">
+            <input class="form-check-input ${prefix}-prod-chk me-2" type="checkbox" value="${escapeHTML(pid)}" ${checked ? 'checked' : ''}>
+            ${escapeHTML(p.name)}
+          </label>
+          <span class="small text-muted">${formatARS(p.price)}</span>
+        </div>
+        ${variantsHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function getSelectedKitProducts(containerId, prefix = 'inc') {
+  const box = document.getElementById(containerId);
+  if (!box) return [];
+  const result = [];
+  box.querySelectorAll(`.${prefix}-prod-chk:checked`).forEach(chk => {
+    const pid = chk.value;
+    const varChks = Array.from(box.querySelectorAll(`.${prefix}-var-chk[data-prod-id="${CSS.escape(pid)}"]`));
+    const checkedVarIndices = varChks.filter(v => v.checked).map(v => Number(v.dataset.varIdx));
+    result.push({
+      product_id: pid,
+      variant_indices: varChks.length > 0 && checkedVarIndices.length < varChks.length ? checkedVarIndices : []
+    });
+  });
+  return result;
+}
+
+window.openCustomKitModal = function (kitId = null) {
+  document.getElementById('custom-kit-form').reset();
+  document.getElementById('ck-containers-list').innerHTML = '';
+
+  if (kitId) {
+    const kit = customKits.find(k => String(k.id) === String(kitId));
+    if (!kit) return;
+    document.getElementById('customKitModalTitle').textContent = 'Editar Kit Personalizado';
+    document.getElementById('ck-edit-mode').value = 'edit';
+    document.getElementById('ck-id').value = kit.id;
+    document.getElementById('ck-name').value = kit.name || '';
+    document.getElementById('ck-base-price').value = kit.base_price ?? 0;
+    document.getElementById('ck-pricing-mode').value = kit.pricing_mode || 'fixed_base';
+    document.getElementById('ck-discount-pct').value = kit.discount_percent ?? 0;
+    document.getElementById('ck-addon-discount-pct').value = kit.addon_discount_percent ?? 15;
+    document.getElementById('ck-min-items').value = kit.min_items ?? 1;
+    document.getElementById('ck-max-items').value = kit.max_items ?? '';
+    document.getElementById('ck-max-accessories').value = kit.max_accessories ?? '';
+    document.getElementById('ck-description').value = kit.description || '';
+    document.getElementById('ck-active').checked = kit.active !== false;
+
+    const conts = Array.isArray(kit.container_options) && kit.container_options.length ? kit.container_options : [{}];
+    conts.forEach(c => addContainerOptionRow(c));
+    renderKitProductCheckboxes('ck-included-products-box', kit.included_products || [], 'inc');
+    renderKitProductCheckboxes('ck-addon-products-box', kit.addon_products || [], 'add');
+  } else {
+    document.getElementById('customKitModalTitle').textContent = 'Nuevo Kit Personalizado';
+    document.getElementById('ck-edit-mode').value = 'create';
+    document.getElementById('ck-id').value = '';
+    document.getElementById('ck-active').checked = true;
+    addContainerOptionRow({});
+    renderKitProductCheckboxes('ck-included-products-box', [], 'inc');
+    renderKitProductCheckboxes('ck-addon-products-box', [], 'add');
+  }
+
+  new bootstrap.Modal(document.getElementById('customKitModal')).show();
+};
+
+document.getElementById('custom-kit-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const mode = document.getElementById('ck-edit-mode').value;
+  const kitId = document.getElementById('ck-id').value;
+  const maxItemsVal = document.getElementById('ck-max-items').value;
+  const maxAccVal = document.getElementById('ck-max-accessories').value;
+
+  const payload = {
+    name: document.getElementById('ck-name').value.trim(),
+    description: document.getElementById('ck-description').value.trim(),
+    base_price: Number(document.getElementById('ck-base-price').value || 0),
+    pricing_mode: document.getElementById('ck-pricing-mode').value,
+    discount_percent: Number(document.getElementById('ck-discount-pct').value || 0),
+    addon_discount_percent: Number(document.getElementById('ck-addon-discount-pct').value || 0),
+    min_items: Number(document.getElementById('ck-min-items').value || 0),
+    max_items: maxItemsVal !== '' ? Number(maxItemsVal) : null,
+    max_accessories: maxAccVal !== '' ? Number(maxAccVal) : null,
+    container_options: getContainerOptionsFromEditor(),
+    included_products: getSelectedKitProducts('ck-included-products-box', 'inc'),
+    addon_products: getSelectedKitProducts('ck-addon-products-box', 'add'),
+    active: Boolean(document.getElementById('ck-active').checked)
+  };
+
+  const res = mode === 'edit' && kitId
+    ? await sb.from('custom_kits').update(payload).eq('id', kitId)
+    : await sb.from('custom_kits').insert([payload]);
+
+  if (res.error) {
+    showToast('Error al guardar kit: ' + res.error.message);
+    return;
+  }
+
+  bootstrap.Modal.getInstance(document.getElementById('customKitModal')).hide();
+  showToast(mode === 'edit' ? 'Kit actualizado' : 'Kit personalizado creado');
+  await loadAllData();
+});
+
+function renderCustomKitsAdmin() {
+  const tbody = document.getElementById('custom-kits-tbody');
+  if (!tbody) return;
+
+  if (!customKits.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Todavía no creaste kits personalizables.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = customKits.map(k => {
+    const contCount = Array.isArray(k.container_options) ? k.container_options.length : 0;
+    const incCount = Array.isArray(k.included_products) ? k.included_products.length : 0;
+    const addCount = Array.isArray(k.addon_products) ? k.addon_products.length : 0;
+    const priceDesc = k.pricing_mode === 'fixed_base'
+      ? `${formatARS(k.base_price)} base (+${k.addon_discount_percent || 0}% OFF extras)`
+      : `${k.discount_percent || 0}% OFF sobre selección`;
+
+    return `
+      <tr>
+        <td>
+          <div class="fw-bold small">${escapeHTML(k.name)}</div>
+          <div class="text-muted" style="font-size:0.75rem;">${escapeHTML(k.description || '')}</div>
+        </td>
+        <td class="small fw-semibold">${escapeHTML(priceDesc)}</td>
+        <td class="small">${contCount} opción(es)</td>
+        <td class="small">${incCount} base · ${addCount} extra(s)</td>
+        <td>
+          <span class="badge rounded-pill ${k.active !== false ? 'bg-success' : 'bg-secondary text-white'}">
+            ${k.active !== false ? 'Activo' : 'Pausado'}
+          </span>
+        </td>
+        <td class="text-end">
+          <div class="d-inline-flex gap-1">
+            <button type="button" class="btn btn-sm btn-outline-pronta" onclick="openCustomKitModal('${escapeHTML(k.id)}')">Editar</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCustomKit('${escapeHTML(k.id)}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.deleteCustomKit = async function (kitId) {
+  if (!confirm('¿Eliminar este kit personalizable?')) return;
+  const { error } = await sb.from('custom_kits').delete().eq('id', kitId);
+  if (error) {
+    showToast('Error al eliminar kit: ' + error.message);
+    return;
+  }
+  showToast('Kit eliminado');
+  await loadAllData();
+};   
     // Inicio
     checkSession();
   </script>
