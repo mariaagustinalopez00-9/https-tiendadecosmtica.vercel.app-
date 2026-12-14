@@ -782,6 +782,27 @@ window.resetFilters = function () {
   selectCatalogTab('all');
 };
 
+function getProductVariants(prod) {
+  if (!prod || !Array.isArray(prod.variants)) return [];
+  return prod.variants
+    .map((v, idx) => ({
+      index: idx,
+      label: String(v?.label || v?.name || '').trim(),
+      price: Number(v?.price || 0),
+      transferPct: Number(v?.transfer_discount_pct ?? prod.transfer_discount_pct ?? 0)
+    }))
+    .filter(v => v.label && v.price > 0);
+}
+
+const selectedVariantByProduct = {};
+
+function getSelectedVariant(prod) {
+  const variants = getProductVariants(prod);
+  if (!variants.length) return null;
+  const savedIdx = selectedVariantByProduct[String(prod.id)];
+  return variants.find(v => v.index === savedIdx) || variants[0];
+}
+
 window.openProductDetail = function (prodId) {
   const prod = findItemById(prodId);
   if (!prod) return;
