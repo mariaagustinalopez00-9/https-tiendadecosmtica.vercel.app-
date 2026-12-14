@@ -839,6 +839,39 @@ window.onCardVariantChange = function (prodId, variantIndex) {
     priceEl.textContent = formatARS(chosen.price);
   }
 };
+window.onModalVariantChange = function (prodId, variantIndex) {
+  const prod = findItemById(prodId);
+  if (!prod) return;
+  const variants = getProductVariants(prod);
+  const chosen = variants.find(v => v.index === Number(variantIndex)) || variants[0];
+  if (!chosen) return;
+
+  selectedVariantByProduct[String(prod.id)] = chosen.index;
+
+  const modalPriceEl = document.getElementById('modal-detail-price');
+  if (modalPriceEl && !Boolean(prod.quote_only)) {
+    modalPriceEl.textContent = formatARS(chosen.price);
+  }
+
+  const modalPresEl = document.getElementById('modal-detail-presentation');
+  if (modalPresEl) {
+    modalPresEl.textContent = chosen.label;
+  }
+
+  const modalTransferEl = document.getElementById('modal-detail-transfer-price');
+  if (modalTransferEl) {
+    modalTransferEl.textContent = formatARS(chosen.price * 0.95);
+  }
+
+  const cardPriceEl = document.getElementById(`card-price-${prod.id}`);
+  if (cardPriceEl && !Boolean(prod.quote_only)) {
+    cardPriceEl.textContent = formatARS(chosen.price);
+  }
+  const cardSelectEl = document.querySelector(`select[onchange*="onCardVariantChange('${prod.id}'"]`);
+  if (cardSelectEl) {
+    cardSelectEl.value = String(chosen.index);
+  }
+};
 
 window.openProductDetail = function (prodId) {
   const prod = findItemById(prodId);
@@ -847,34 +880,71 @@ window.openProductDetail = function (prodId) {
   const section = detectProductSection(prod);
   const imgUrl = escapeHTML(prod.image || prod.image_url || 'https://placehold.co/500x500/FAF8F6/333333?text=PRONTA');
   const safeName = escapeHTML(prod.name);
-  const safePresentation = escapeHTML(prod.presentation || '');
+ const variants = getProductVariants(prod);
+  const selectedVariant = getSelectedVariant(prod);
+  const activePrice = selectedVariant ? selectedVariant.price : Number(prod.price || 0);
+  const activePresentation = selectedVariant ? selectedVariant.label : (prod.presentation || '');
+
+  const safePresentation = escapeHTML(activePresentation);
   const safeDescription = escapeHTML(prod.description || 'Consultanos por WhatsApp para conocer más detalles y modo de uso.');
   const body = document.getElementById('product-detail-body');
   const isWhatsAppService = prod.whatsappOnly === true || (section === 'servicios' && detectServiceSubtype(prod) === 'limpiezas');
-      const isQuoteOnly = Boolean(prod.quote_only);
-      const quoteWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero solicitar cotización por: ${prod.name || ''}`)}`;
+  const isQuoteOnly = Boolean(prod.quote_only);
+  const quoteWaUrl = `https://wa.me/5491157948612?text=${encodeURIComponent(`¡Hola PRONTA! Quiero solicitar cotización por: ${prod.name || ''}`)}`;
 
-      const modalAction = isQuoteOnly
-        ? `<a href="${quoteWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
-             Solicitar Cotización
-           </a>`
-        : isWhatsAppService
-          ? `<a href="${getServiceWhatsAppUrl(prod)}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
-               Coordinar Turno por privado
-             </a>`
-          : `<button class="btn btn-pronta btn-lg w-100 rounded-3" onclick="addToCart('${escapeHTML(prod.id)}'); bootstrap.Modal.getInstance(document.getElementById('productDetailModal')).hide();">
-               Agregar al Carrito
-             </button>`;
+  const modalAction = isQuoteOnly
+    ? `<a href="${quoteWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
+        Solicitar Cotización
+      </a>`
+    : isWhatsAppService
+      ? `<a href="${getServiceWhatsAppUrl(prod)}" target="_blank" rel="noopener noreferrer" class="btn btn-pronta btn-lg w-100 rounded-3 text-decoration-none">
+          Coordinar Turno por privado
+        </a>`
+      : `<button class="btn btn-pronta btn-lg w-100 rounded-3" onclick="addToCart('${escapeHTML(prod.id)}'); bootstrap.Modal.getInstance(document.getElementById('productDetailModal'))?.hide();">
+          Agregar al Carrito
+        </button>`;
 
   const infoBadge = isWhatsAppService
     ? `<div class="small bg-light p-2 rounded-3 mb-4">
-         ✨ Incluye diagnóstico previo, insumos esterilizados, aromaterapia y apoyo domiciliario.
-       </div>`
+        ✨ Incluye diagnóstico previo, insumos esterilizados, aromaterapia y apoyo domiciliario.
+      </div>`
     : `<div class="small bg-light p-2 rounded-3 mb-4">
-         ✨ <strong>${formatARS(Number(prod.price) * 0.95)}</strong> abonando por Transferencia o Efectivo (5% OFF).
-       </div>`;
+        ✨ <strong id="modal-detail-transfer-price">${formatARS(activePrice * 0.95)}</strong> abonando por Transferencia o Efectivo (5% OFF).
+      </div>`;
+
+  const variantSelectorHtml = variants.length > 0
+    ? `<div class="mb-3">
+        <label class="form-label small text-muted mb-1">Presentación / Medida</label>
+        <select
+          class="form-select"
+          onchange="onModalVariantChange('${escapeHTML(prod.id)}', this.value)"
+        >
+          ${variants.map(v => `
+            <option value="${v.index}" ${selectedVariant && selectedVariant.index === v.index ? 'selected' : ''}>
+              ${escapeHTML(v.label)} — ${formatARS(v.price)}
+            </option>
+          `).join('')}
+        </select>
+      </div>`
+    : '';
 
   body.innerHTML = `
+    <div class="row g-4 align-items-center">
+      <div class="col-md-5">
+        <img src="${imgUrl}" alt="${safeName}" class="img-fluid rounded-4 w-100" style="object-fit:cover; max-height:340px;">
+      </div>
+      <div class="col-md-7">
+        <span class="product-badge-section">${escapeHTML(getSectionLabel(section))}</span>
+        <h3 class="mt-2 mb-1">${safeName}</h3>
+        ${safePresentation ? `<div id="modal-detail-presentation" class="small text-pronta-sage fw-semibold mb-3">${safePresentation}</div>` : '<div class="mb-3"></div>'}
+        <div id="modal-detail-price" class="fs-3 fw-bold mb-3">${isQuoteOnly ? 'A cotizar' : formatARS(activePrice)}</div>
+        ${variantSelectorHtml}
+        <p class="text-muted small mb-4">${safeDescription}</p>
+        ${infoBadge}
+        ${modalAction}
+      </div>
+    </div>
+  `;
     <div class="row g-4 align-items-center">
       <div class="col-md-5">
         <img src="${imgUrl}" alt="${safeName}" class="img-fluid rounded-4 w-100" style="object-fit:cover; max-height:340px;">
