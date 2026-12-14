@@ -990,6 +990,15 @@ const revenue = orders
       document.getElementById('kpi-products-total').textContent = products.length;
     }
 
+function formatARS(num) {
+  return '$' + Number(num || 0).toLocaleString('es-AR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+}
+
+  // ================ PEDIDOS ================
+
     // ==================== PEDIDOS ====================
     
 function renderOrders() {
