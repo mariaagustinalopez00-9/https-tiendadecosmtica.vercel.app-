@@ -944,21 +944,7 @@ window.openProductDetail = function (prodId) {
         ${modalAction}
       </div>
     </div>
-  `;
-    <div class="row g-4 align-items-center">
-      <div class="col-md-5">
-        <img src="${imgUrl}" alt="${safeName}" class="img-fluid rounded-4 w-100" style="object-fit:cover; max-height:340px;">
-      </div>
-      <div class="col-md-7">
-        <span class="product-badge-section">${escapeHTML(getSectionLabel(section))}</span>
-        <h3 class="mb-1">${safeName}</h3>
-        ${safePresentation ? `<div class="small text-pronta-sage fw-semibold mb-2">${safePresentation}</div>` : ''}
-        <div class="fs-4 fw-bold mb-3" style="color:#333333;">${formatARS(prod.price)}</div>
-        <p class="text-muted small mb-3">${safeDescription}</p>
-        ${infoBadge}
-        ${modalAction}
-      </div>
-    </div>
+
   `;
 
  const modalEl = document.getElementById('productDetailModal');
