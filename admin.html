@@ -1224,6 +1224,64 @@ function getQtyTiersFromEditor() {
 document.getElementById('btn-add-qty-tier')?.addEventListener('click', () => {
   addQtyTierRow('', '');
 });
+
+    function renderVariantsEditor(variants = []) {
+  const container = document.getElementById('prod-variants-list');
+  if (!container) return;
+  const list = Array.isArray(variants) ? variants : [];
+  container.innerHTML = '';
+  list.forEach(v => addVariantRow(v));
+}
+
+function addVariantRow(variant = {}) {
+  const container = document.getElementById('prod-variants-list');
+  if (!container) return;
+  const label = escapeHTML(variant.label || variant.name || '');
+  const price = variant.price ?? '';
+  const transferPct = variant.transfer_discount_pct ?? '';
+
+  const row = document.createElement('div');
+  row.className = 'row g-2 align-items-center prod-variant-row';
+  row.innerHTML = `
+    <div class="col-5">
+      <input type="text" class="form-control form-control-sm variant-label" placeholder="Medida (ej: 30 ml)" value="${label}">
+    </div>
+    <div class="col-4">
+      <input type="number" min="0" step="1" class="form-control form-control-sm variant-price" placeholder="Precio ARS" value="${price}">
+    </div>
+    <div class="col-2">
+      <input type="number" min="0" max="90" step="1" class="form-control form-control-sm variant-transfer" placeholder="% Transf." value="${transferPct}">
+    </div>
+    <div class="col-1 text-end">
+      <button type="button" class="btn btn-sm btn-outline-danger px-2" onclick="this.closest('.prod-variant-row').remove()" title="Quitar">×</button>
+    </div>
+  `;
+  container.appendChild(row);
+}
+
+function getVariantsFromEditor() {
+  const rows = document.querySelectorAll('#prod-variants-list .prod-variant-row');
+  const variants = [];
+  rows.forEach(row => {
+    const label = row.querySelector('.variant-label')?.value.trim() || '';
+    const price = Number(row.querySelector('.variant-price')?.value || 0);
+    const rawTransfer = row.querySelector('.variant-transfer')?.value;
+    const transferPct = rawTransfer !== '' && rawTransfer !== undefined ? Number(rawTransfer) : 0;
+
+    if (label && price > 0) {
+      variants.push({
+        label,
+        price,
+        transfer_discount_pct: !isNaN(transferPct) && transferPct > 0 ? transferPct : 0
+      });
+    }
+  });
+  return variants;
+}
+
+document.getElementById('btn-add-variant')?.addEventListener('click', () => {
+  addVariantRow({});
+});
     // ==================== ÁREAS DEL CATÁLOGO Y CATEGORÍAS ====================
       const DEFAULT_AREAS = [
   { id: 'area-talleres', slug: 'talleres', label: 'Talleres & Encuentros', is_active: true, requires_whatsapp: true, sort_order: 0 },
@@ -1714,6 +1772,7 @@ if (mode === 'edit' && oldSlug) {
           if (prod.quote_only) priceEl.value = 0;
         }
         renderQtyTiersEditor(prod.qty_tiers || []);
+        renderVariantsEditor(prod.variants || []);
       } else {
         document.getElementById('productModalTitle').textContent = 'Nuevo Ítem';
         document.getElementById('prod-edit-mode').value = 'create';
@@ -1722,6 +1781,7 @@ if (mode === 'edit' && oldSlug) {
         if (quoteEl) quoteEl.checked = false;
         if (priceEl) priceEl.disabled = false;
         populateCategorySelect();
+        renderVariantsEditor([]);
         renderQtyTiersEditor([]);
       }
 
