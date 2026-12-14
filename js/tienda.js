@@ -561,6 +561,10 @@ const priceRowRight = isCourseLock
         ? `<span class="small text-success fw-semibold">${transferPct}% OFF transf.</span>`
         : ``;
 
+  const variants = getProductVariants(prod);
+const selectedVariant = getSelectedVariant(prod);
+const activePrice = selectedVariant ? selectedVariant.price : Number(prod.price || 0);
+  
   const cardInner = `
   <div class="product-item position-relative">
     <div>
@@ -572,8 +576,23 @@ const priceRowRight = isCourseLock
       <div class="small text-muted mb-2">${subtitle}</div>
     </div>
     <div class="mt-auto">
+    ${variants.length > 0 ? `
+  <div class="mb-2" onclick="event.stopPropagation()">
+    <select
+      class="form-select form-select-sm"
+      aria-label="Seleccionar medida"
+      onchange="onCardVariantChange('${escapeHTML(prod.id)}', this.value)"
+    >
+      ${variants.map(v => `
+        <option value="${v.index}" ${selectedVariant && selectedVariant.index === v.index ? 'selected' : ''}>
+          ${escapeHTML(v.label)} — ${formatARS(v.price)}
+        </option>
+      `).join('')}
+    </select>
+  </div>
+` : ''}
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <span class="price">${isQuoteOnly ? 'A cotizar' : formatARS(price)}</span>
+       <span class="price" id="card-price-${escapeHTML(prod.id)}">${isQuoteOnly ? 'A cotizar' : formatARS(activePrice)}</span>
         ${priceRowRight}
       </div>
       ${actionButton}
@@ -793,15 +812,26 @@ function getProductVariants(prod) {
     }))
     .filter(v => v.label && v.price > 0);
 }
-
-const selectedVariantByProduct = {};
-
 function getSelectedVariant(prod) {
   const variants = getProductVariants(prod);
   if (!variants.length) return null;
   const savedIdx = selectedVariantByProduct[String(prod.id)];
   return variants.find(v => v.index === savedIdx) || variants[0];
 }
+
+window.onCardVariantChange = function (prodId, variantIndex) {
+  const prod = findItemById(prodId);
+  if (!prod) return;
+  const variants = getProductVariants(prod);
+  const chosen = variants.find(v => v.index === Number(variantIndex)) || variants[0];
+  if (!chosen) return;
+
+  selectedVariantByProduct[String(prod.id)] = chosen.index;
+  const priceEl = document.getElementById(`card-price-${prod.id}`);
+  if (priceEl && !Boolean(prod.quote_only)) {
+    priceEl.textContent = formatARS(chosen.price);
+  }
+};
 
 window.openProductDetail = function (prodId) {
   const prod = findItemById(prodId);
